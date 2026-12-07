@@ -74,3 +74,8 @@ python -m genx_downscale.ties --genx <GenX case dir> --run <sienna_ny>/runs/<run
 
 Each command's docstring (`python -m genx_downscale.gas --help`, and likewise `goldbook` and `ties`) gives its method
 and outputs. Data sources and licenses are in `src/genx_downscale/data/README.md`.
+
+## License
+
+The code is under the MIT license (`LICENSE`). Files in `src/genx_downscale/data/` keep the licenses listed in
+that directory's README.

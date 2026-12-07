@@ -3,6 +3,8 @@ name = "genx-downscale"
 version = "0.1.0"
 description = "Downscale a GenX capacity-expansion case for New York to the inputs of a sienna_ny production-cost run"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # Lower bounds only: acorn-julia locks pandas 2.2 and sienna_ny requires pandas 3, and both should be able to install
 # this package.
