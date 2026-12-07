@@ -7,17 +7,25 @@ GenX plans capacity for eight New York zones (two of them, C&E and G-I, combine 
 individual units at the buses of a reduced NYgrid network. This package covers the capacity side of that translation
 (which units a run has, their size, zone and bus) and the hourly limits on sienna_ny's interconnect Sources. Hourly
 series that depend on weather (wind and solar capacity factors, hydro, load) are to come from a separate repository,
-which will read the site lists that the planned siting module writes.
+which will read the site list (`sites.csv`) that `build` writes. Until then, `series` gives each new unit the series
+of the nearest unit in the reference run, so that a run can go ahead.
 
 It follows acorn-julia's coupling of GenX to ACORN ([srikrishnan-lab/acorn-julia](https://github.com/srikrishnan-lab/acorn-julia),
 `src/python/prepare_inputs.py` and the `runs/*/construct_inputs.ipynb` notebooks), with these differences:
 - every random step takes a seed;
 - every GenX technology has a named class, and an unknown one is an error (acorn-julia's `resource_mapping` puts
   hydrogen, rooftop PV and three of GenX's five flexible-demand technologies in "other", and its notebook builds no
-  inputs from these or from its water_heating and transportation classes);
+  inputs from these or from its water_heating and transportation classes). Here hydrogen gets units and rooftop PV
+  counts as distributed solar;
 - gas units are retired oldest first, by NYISO Gold Book in-service date, across each GenX zone (C&E and G-I as one
   pool each). acorn-julia retires the highest-cost units after splitting the combined zones by existing gas capacity;
   both are available (`--method highest_cost_first`, `--split-combined`);
+- new wind and solar keep every candidate project area (CPA) of a cluster in New York, scaled to the cluster's
+  capacity; acorn-julia keeps only the first CPA of each cluster, so the whole cluster sits at one point;
+- the nearest bus is found by great-circle distance with latitude and longitude in the right order, and a pool with
+  no bus is an error (acorn-julia uses Euclidean distance on longitude and latitude, and drops such sites silently);
+- units sit at bus coordinates rather than at random points inside zone polygons, so the package does not need
+  geopandas or the NYISO zone shapefile;
 - it reads a GenX case directory as well as the combined table of an MGA (modeling to generate alternatives) study.
 
 ## Install
@@ -25,9 +33,11 @@ It follows acorn-julia's coupling of GenX to ACORN ([srikrishnan-lab/acorn-julia
 As a submodule of sienna_ny, from the sienna_ny root:
 
 ```
-git submodule add <url of this repository> genx-downscale
-uv add --editable ./genx-downscale
+git submodule add https://github.com/vsrikrish/genx-downscale.git genx-downscale
+uv add --editable --no-workspace ./genx-downscale
 ```
+
+(`--no-workspace` stops uv from making the submodule a workspace member, since it sits inside the sienna_ny project.)
 
 On its own: `uv sync`, then `uv run pytest`. The package needs numpy and pandas, with lower bounds that both
 acorn-julia's and sienna_ny's environments meet (tested on pandas 2.2.3 and 3.1.2). Reading acorn-julia's `.xlsx`
@@ -35,12 +45,16 @@ workbooks also needs openpyxl: install the `xlsx` extra (`uv add --editable "./g
 
 ## GenX input
 
-`gas` takes `--genx`, either
+`build` and `gas` take `--genx`, either
 
 - a GenX case directory, whose `results/capacity.csv` holds one solution (e.g. the least-cost run), or
 - an MGA study's combined table (`MGA_Combined_Results/combined_capacity_multIter_p3.csv`, or one of acorn-julia's
   `Combined_Capacity_*.xlsx` workbooks), with the solution chosen by `--case-id`, or by `--iter` and `--mga`
   (`Min`, `Max`, or `Results` for the least-cost run at `--iter 0`).
+
+`build --cpa` takes GenX's CPA downscaling table (`MGA_Combined_Results/CPA_downscaled_capacity_<p>.csv`, or
+acorn-julia's `Selected_CPA_*.csv`). The table holds several solutions under an undocumented `iter` column; `build`
+uses the iter whose cluster capacities match the chosen solution.
 
 `ties` takes a GenX case directory and reads its `results/flow.csv`, `results/power_balance.csv`,
 `system/Network.csv` and `system/Demand_data.csv`.
@@ -49,31 +63,41 @@ workbooks also needs openpyxl: install the `xlsx` extra (`uv add --editable "./g
 
 | Module | Writes | Status |
 |---|---|---|
+| `build` | a run's `config/gen/`: every generator and storage file, `sites.csv` and `capacity_check.csv` | done |
+| `gas` | `config/gen/thermal_config.csv`, with a matching report and a list of retired units | done |
+| `siting` | (rules) nuclear, hydrogen, pumped hydro, storage, wind, utility and distributed solar, hydro | done |
+| `cpa` | (reader) CPAs in New York for one GenX solution, scaled to each cluster's capacity | done |
+| `buses` | (reader) a run's NY buses with baseline load; nearest bus and proportional splits | done |
+| `series` | stand-in `wind_<year>.csv` and `solar_<year>.csv` for a new run, borrowed from the nearest reference units | stand-in |
+| `ties` | `tie_limits_<label>.csv` (hourly import and export caps per interconnect Source), `genx_day_map_<label>.csv` and `tie_limits_<label>_summary.csv`; `--label` defaults to `--year` | done |
 | `genx` | (reader) one table of NY resources with class and capacity | done |
 | `zones` | (constants) GenX zones and the NYISO zones each covers | done |
-| `gas` | `config/gen/thermal_config.csv`, with a matching report and a list of retired units | done |
 | `goldbook` | `data/goldbook_<year>_in_service.csv` from the Gold Book's Table III-2 | done |
-| `ties` | `tie_limits_<label>.csv` (hourly import and export caps per interconnect Source), `genx_day_map_<label>.csv` and `tie_limits_<label>_summary.csv`; `--label` defaults to `--year` | done |
 | `sienna` | (reader) Sources and net load of a sienna_ny run | done |
-| storage, hydrogen, pumped hydro, nuclear | their `config/gen/*_config.csv` | planned |
-| wind and solar sites, bus assignment | `wind_config.csv`, `solar_upv_config.csv`, `solar_dpv_config.csv` with coordinates | planned |
 
-`docs/design.md` sets out the rules proposed for the planned modules and the decisions they need.
+The siting rules are in `siting.py`'s docstring; `docs/design.md` records how they were chosen.
 
 ## Usage
 
+A new run from a GenX solution, starting from sienna_ny's `test_run`:
+
 ```
-python -m genx_downscale.gas --genx <GenX case dir> \
-    --fuel-prices <sienna_ny>/time_series/fuelPriceWeekly_2023.csv \
-    --out <sienna_ny>/runs/<run>/config/gen/thermal_config.csv
+python -m genx_downscale.build --genx <GenX case dir> \
+    --cpa <study>/MGA_Combined_Results/CPA_downscaled_capacity_p3.csv \
+    --run <sienna_ny>/runs/test_run --out <sienna_ny>/runs/<run> \
+    --fuel-prices <sienna_ny>/time_series/fuelPriceWeekly_2023.csv
+
+python -m genx_downscale.series --run <sienna_ny>/runs/<run> --reference <sienna_ny>/runs/test_run \
+    --timeseries <sienna_ny>/time_series/historical --year 1983 --out-dir <sienna_ny>/runs/<run>/time_series
 
 python -m genx_downscale.ties --genx <GenX case dir> --run <sienna_ny>/runs/<run> \
-    --timeseries <sienna_ny>/time_series/historical --year 1983 --norm-peak 31500 \
-    --out-dir <sienna_ny>/time_series/historical
+    --timeseries <sienna_ny>/runs/<run>/time_series --year 1983 --norm-peak 31500 \
+    --out-dir <sienna_ny>/runs/<run>/time_series
 ```
 
-Each command's docstring (`python -m genx_downscale.gas --help`, and likewise `goldbook` and `ties`) gives its method
-and outputs. Data sources and licenses are in `src/genx_downscale/data/README.md`.
+Then run sienna_ny with `TIMESERIES_DIR=<sienna_ny>/runs/<run>/time_series`. `gas` on its own writes only
+`thermal_config.csv`. Each command's docstring (`python -m genx_downscale.build --help`, and likewise for the other
+modules) gives its method and outputs. Data sources and licenses are in `src/genx_downscale/data/README.md`.
 
 ## License
 

@@ -33,7 +33,7 @@ nygrid2sienna does for its 2040 cases (38 of the 227 fitted no-load terms are ne
 
 Writes --out (thermal_config.csv in sienna_ny's columns, kept units only), <out stem>_matching.csv (per pool:
 existing, target and kept MW, units retired and duplicated, kept MW per zone) and <out stem>_retired.csv (the
-retired gas units with zone, Pmax, in-service date and cost). The default fleet is nygrid2sienna's
+retired gas units with zone, bus, Pmax, heat rate, in-service date and cost). The default fleet is nygrid2sienna's
 Data/clcpa2040/config/thermal_config.csv (227 units); see data/README.md.
 
 Note: sienna_ny's default thermal formulation (ThermalBasicDispatch) holds every unit at or above Pmin in every hour.
@@ -207,7 +207,8 @@ def build(genx, out, scale=1.0, method="oldest_first", seed=0, fleet_path=None, 
         pools = {z: [z] for z in targets}
     kept, report = match_gas(fleet, targets, method, seed, pools=pools)
     gas = fleet[fleet.FuelType == "Natural Gas"]
-    retired = gas[~gas.Name.isin(kept.Name)][["Name", "PTID", "zone", "Pmax", "in_service", "COST_1"]]
+    retired = gas[~gas.Name.isin(kept.Name)][["Name", "PTID", "zone", "bus_id", "Pmax", "heat_rate", "in_service",
+                                              "COST_1"]]
     kept = kept[SIENNA_COLUMNS]
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -220,7 +221,7 @@ def build(genx, out, scale=1.0, method="oldest_first", seed=0, fleet_path=None, 
           f"{sum(targets.values()):.0f} MW); retired {len(retired)} gas units ({retired.Pmax.sum():.0f} MW, "
           f"{method}) and all {len(other)} oil/kerosene/coal units ({other.Pmax.sum():.0f} MW)")
     print(report.round(1).to_string(index=False))
-    return kept, report
+    return kept, report, retired
 
 
 def main(argv=None):

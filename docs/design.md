@@ -1,9 +1,9 @@
-# Design of the remaining modules
+# Design of the siting modules
 
-Status 2026-12-07. Done: `genx`, `zones`, `gas`, `goldbook`, `ties`, `sienna`. This note covers the modules still to
-write: storage, hydrogen, pumped hydro, nuclear, wind and solar sites, and bus assignment. For each it gives what
-acorn-julia does (`runs/mod_RE_mod_elec_iter0/construct_inputs.ipynb` and `src/python/`), what sienna_ny's `test_run`
-contains, and a proposed rule. The last section lists the decisions still open.
+Written on 2026-12-07, before `buses`, `cpa`, `siting`, `build` and `series` existed. For each kind of resource it gives
+what acorn-julia does (`runs/mod_RE_mod_elec_iter0/construct_inputs.ipynb` and `src/python/`), what sienna_ny's
+`test_run` contains, and the rule first proposed. The last section records the decisions taken, which `siting.py`
+implements.
 
 Terms used below:
 - A pool is named by its GenX zone and covers that zone's NYISO load zones: C&E covers C and E, G-I covers G, H and I,
@@ -110,20 +110,23 @@ Random points inside zones need the NYISO load-zone polygons (acorn-julia's `NYI
 geopandas. To avoid a geopandas dependency, sampling could instead draw from the bus coordinates of each zone, or the
 polygons could be an optional extra.
 
-## Decisions still open
+## Decisions (Vivek Srikrishnan, 2026-12-07)
 
-1. Random points inside zone polygons (needs geopandas and the shapefile) or sites at bus coordinates.
-2. Hydrogen: retrofit units at the buses of retired gas units in the same pool, or one chosen bus per pool (and
-   which). Where the heat rate comes from: the GenX inputs (not in the local case directory), test_run's 6.08
-   MMBtu/MWh, or the 6.38 MMBtu/MWh in a comment in sienna_ny's `FULL_SIMULATION.jl`.
-3. New nuclear: which bus in G-I and in K (test_run used 73 and 80).
-4. Utility solar and onshore wind for a GenX case directory without CPA output: spread each cluster over the pool's
-   buses, or require CPA output.
-5. CPAs outside New York: drop them, as acorn-julia does, or keep their capacity at a bus in their pool.
-6. Rooftop PV (`respv`, `commpv`): include in distributed solar (proposed) or leave out as acorn-julia does.
-7. Hydro: scale `hydro_config.csv` to GenX's hydro per pool, as test_run's numbers suggest, or keep sienna_ny's plants
-   as they are.
-8. Who built test_run's GenX-derived configs, and from which GenX solution. Its distributed solar, pumped hydro, hydro
-   and existing nuclear equal the least-cost case, and so do its utility solar in B, D, F, G-I and K and its wind in B
-   and F. Its hydrogen (J 6,855 MW, K 2,567 MW), new nuclear and storage match no zone of any GenX solution we have
-   (the nine inputs_p3 MGA tables, the least-cost results, acorn-julia's three Combined_Capacity workbooks).
+1. Sites at bus coordinates, not random points inside zone polygons. Wind and solar sited from CPAs keep the
+   capacity-weighted centroid of their CPAs as coordinates for the weather series.
+2. Hydrogen retrofits go to the buses of the gas units retired in the same pool. Where no gas retires in the pool, or
+   GenX builds new hydrogen, hydrogen goes to gas units sampled from the existing fleet, of the same type where the
+   pool has one. The heat rate is the units' own by default, or one value for every unit (`--hydrogen-heat-rate
+   6.08`, test_run's value).
+3. Buses matter less than zones, since the interface limits are the constraints that bind. New nuclear goes to the
+   pool's existing nuclear bus, else the pool's largest-load bus; `--nuclear-bus POOL=BUS` chooses another.
+4. With CPA output, each CPA goes to its nearest bus in the pool. Without it, and for a cluster with no CPA in New
+   York, each cluster is spread over the pool's buses in proportion to the reference run's capacity of that kind, or
+   evenly where the reference run has none.
+5. CPAs outside New York are dropped.
+6. Rooftop PV counts as distributed solar.
+7. Hydro is scaled to GenX's capacity per pool.
+8. Luan Brito built test_run's GenX-derived configs.
+
+Pumped hydro in F stays at bus 40, as in test_run; which of F's buses it uses matters little.
+
