@@ -1,0 +1,689 @@
+zone,PTID,goldbook_name,in_service
+A,1658,Jamestown 5,1951-08-01
+A,1658,Jamestown 6,1968-08-01
+A,1659,Jamestown 7,2002-01-01
+A,23760,Lewiston PS (Fleet),1961-01-01
+A,23760,Moses Niagara (Fleet),1961-01-01
+A,23781,Indeck-Yerkes,1990-02-01
+A,23848,Hydraulic Race,1942-01-01
+A,23982,Indeck-Olean,1993-12-01
+A,24010,American Ref-Fuel 1,1993-05-01
+A,24010,American Ref-Fuel 2,1993-05-01
+A,24167,Model City Energy,2001-06-01
+A,323580,Modern LF,2006-02-01
+A,323596,Steel Wind,2007-01-23
+A,323603,Chaffee,2007-08-09
+A,323608,Bliss Wind Power,2008-03-20
+A,323629,Chautauqua LFGE,2010-02-12
+A,323693,Erie Wind,2012-02-01
+A,323751,Arkwright Summit Wind Farm,2018-09-01
+A,323769,Lockport CC1,1992-07-01
+A,323770,Lockport CC2,1992-07-01
+A,323771,Lockport CC3,1992-07-01
+A,323784,Cassadaga Wind,2021-04-01
+A,323823,KCE NY 6,2023-07-01
+A,323825,Ball Hill Wind,2024-02-01
+A,323836,Fortistar - N.Tonawanda (BTM:NG),1993-06-01
+B,23514,Allegany,1995-03-01
+B,23603,R. E. Ginna,1970-07-01
+B,23604,Station 2 1,1913-07-01
+B,23604,Station 26 1,1952-08-01
+B,23604,Station 5 1,1918-07-01
+B,23604,Station 5 2,1918-07-01
+B,23604,Station 5 3,1918-07-01
+B,24024,Batavia,1992-06-01
+B,24046,Glenwood 1,1950-01-01
+B,24046,Glenwood 2,1950-01-01
+B,24046,Glenwood 3,1950-01-01
+B,24046,Oak Orchard,1941-01-01
+B,24046,Waterport 1,1941-01-01
+B,24046,Waterport 2,1968-01-01
+B,323607,Mill Seat,2007-07-20
+B,323620,Hyland LFGE,2008-09-08
+B,323720,Red Rochester (BTM:NG),2021-04-05
+C,23528,Allegheny 8,1990-10-01
+C,23528,Allegheny 9,1990-10-01
+C,23575,Nine Mile Point 1,1969-11-01
+C,23744,Nine Mile Point 2,1988-08-01
+C,23583,Greenidge 4 (BTM:NG),1953-12-01
+C,23598,James A. FitzPatrick,1975-07-01
+C,23606,Oswego 5,1976-02-01
+C,23613,Oswego 6,1980-07-01
+C,23767,High Acres,1991-06-01
+C,23768,Indeck-Silver Springs,1991-04-01
+C,23783,Indeck-Oswego,1990-05-01
+C,23797,Seneca Energy 1,1996-03-01
+C,23797,Seneca Energy 2,1997-08-01
+C,23819,Ontario LFGE,2003-12-01
+C,23985,Syracuse,1993-09-01
+C,24041,Baldwinsville 1,1927-01-01
+C,24041,Baldwinsville 2,1927-01-01
+C,24041,Fulton 1,1924-01-01
+C,24041,Fulton 2,1928-01-01
+C,24041,Granby 1,1983-05-01
+C,24041,Granby 2,1983-05-01
+C,24041,Minetto 2,1915-01-01
+C,24041,Minetto 3,1915-01-01
+C,24041,Minetto 4,1915-01-01
+C,24041,Minetto 5,1975-01-01
+C,24041,Minetto 6,1975-01-01
+C,24041,Oswego Falls E 1,1914-01-01
+C,24041,Oswego Falls E 2,1914-01-01
+C,24041,Oswego Falls E 3,1914-01-01
+C,24041,Oswego Falls W 4,1914-01-01
+C,24041,Oswego Falls W 5,1914-01-01
+C,24041,Oswego Falls W 6,2007-01-01
+C,24041,Oswego Falls W 7,2007-01-01
+C,24041,Varick 2,1926-01-01
+C,24041,Varick 3,1926-01-01
+C,24041,Varick 4,1926-01-01
+C,24041,Varick 5,1926-01-01
+C,24043,Bennetts Bridge 1,1964-01-01
+C,24043,Bennetts Bridge 2,1966-01-01
+C,24043,Bennetts Bridge 3,1970-01-01
+C,24043,Bennetts Bridge 4,1970-01-01
+C,24043,Lighthouse Hill 1,1930-01-01
+C,24043,Lighthouse Hill 2,1930-01-01
+C,24060,Carr St.-E. Syr,1993-08-01
+C,24169,Independence GS1,1994-11-01
+C,24170,Independence GS2,1994-11-01
+C,24171,Independence GS3,1994-11-01
+C,24172,Independence GS4,1994-11-01
+C,24204,Fenner Wind Power,2001-12-01
+C,323600,Broome LFGE,2007-09-01
+C,323617,Canandaigua Wind Power,2008-12-05
+C,323625,High Sheldon Wind Farm,2009-02-01
+C,323626,Wethersfield Wind Power,2008-12-11
+C,323671,Broome 2 LFGE,2013-01-31
+C,323690,Howard Wind,2011-12-01
+C,323706,Orangeville Wind Farm,2013-12-01
+C,323713,Marsh Hill Wind Farm,2014-12-01
+C,323781,East Pulaski ESR,2019-05-01
+C,323794,Orangeville ESR,2021-10-19
+C,323809,Puckett Solar,2022-09-27
+C,323808,Janis Solar,2023-02-23
+C,323820,Eight Point Wind,2023-02-08
+C,323822,Baron Winds,2023-02-07
+C,323848,Morris Ridge Solar,2024-09-19
+D,23600,St Lawrence - FDR (Fleet),1958-07-01
+D,23628,Cadyville 1,1921-08-01
+D,23628,Cadyville 2,1921-08-01
+D,23628,Cadyville 3,1986-09-01
+D,23628,High Falls 1,1948-08-01
+D,23628,High Falls 2,1949-08-01
+D,23628,High Falls 3,1956-08-01
+D,23628,Kent Falls 1,1928-08-01
+D,23628,Kent Falls 2,1928-08-01
+D,23628,Kent Falls 3,1985-07-01
+D,23628,Mill C 1,1944-08-01
+D,23628,Mill C 2,1943-08-01
+D,23628,Mill C 3,1984-11-01
+D,23628,Rainbow Falls 1,1926-08-01
+D,23628,Rainbow Falls 2,1927-08-01
+D,23902,Massena,1992-07-01
+D,24042,Allens Falls,1927-01-01
+D,24042,Chasm 1,1913-01-01
+D,24042,Chasm 2,1913-01-01
+D,24042,Chasm 3,1926-01-01
+D,24042,Franklin 1,1911-01-01
+D,24042,Franklin 2,1926-01-01
+D,24042,Macomb,1940-01-01
+D,24042,Parishville,1925-01-01
+D,24042,Piercefield 1,1957-01-01
+D,24042,Piercefield 2,1924-01-01
+D,24042,Piercefield 3,1924-01-01
+D,323604,Ellenburg Wind Power,2008-03-31
+D,323605,Clinton Wind Power,2008-04-09
+D,323606,Altona Wind Power,2008-09-23
+D,323614,Chateaugay Wind Power,2008-10-07
+D,323618,Clinton LFGE,2008-10-01
+D,323696,Marble River Wind,2012-07-01
+D,323719,Jericho Rise Wind Farm,2016-12-01
+D,323785,North Country ESR,2023-02-01
+D,323796,Saranac Energy CC1,1994-06-01
+D,323797,Saranac Energy CC2,1994-06-01
+E,23570,Lyons Falls Hydro (BTM:NG),1986-01-01
+E,23743,Jarvis 1,1991-07-01
+E,23743,Jarvis 2,1991-07-01
+E,23777,Sterling,1991-06-01
+E,23778,Glen Park Hydro,1986-01-01
+E,23857,Carthage Energy,1991-08-01
+E,23983,Beaver Falls,1995-03-01
+E,24044,Browns Falls 1,1923-01-01
+E,24044,Browns Falls 2,1923-01-01
+E,24044,Eel Weir 1,1928-01-01
+E,24044,Eel Weir 2,1938-01-01
+E,24044,Eel Weir 3,1938-01-01
+E,24044,Flat Rock 1,1924-01-01
+E,24044,Flat Rock 2,1924-01-01
+E,24044,Heuvelton 1,1924-01-01
+E,24044,Heuvelton 2,1924-01-01
+E,24044,Lower Newton Falls 1,2002-07-01
+E,24044,Oswegatchie 1,1937-01-01
+E,24044,Oswegatchie 2,1937-01-01
+E,24044,South Edwards 1,1937-01-01
+E,24044,South Edwards 2,1937-01-01
+E,24044,South Edwards 3,1921-01-01
+E,24044,South Edwards 4,1937-01-01
+E,24044,Talcville 1,1986-12-01
+E,24044,Talcville 2,1986-12-01
+E,24044,Upper Newton Falls 2,2002-07-01
+E,24044,Upper Newton Falls 3,2002-07-01
+E,24044,Upper Newton Falls 4,2002-07-01
+E,24047,Beebee Island 1,1963-01-01
+E,24047,Beebee Island 2,1968-01-01
+E,24047,Black River 1,1920-01-01
+E,24047,Black River 2,1920-01-01
+E,24047,Black River 3,1920-01-01
+E,24047,Deferiet 1,1925-01-01
+E,24047,Deferiet 2,1925-01-01
+E,24047,Deferiet 3,1925-01-01
+E,24047,Herrings 1,1924-01-01
+E,24047,Herrings 2,1924-01-01
+E,24047,Herrings 3,1924-01-01
+E,24047,Kamargo 1,1921-01-01
+E,24047,Kamargo 2,1921-01-01
+E,24047,Kamargo 3,1921-01-01
+E,24047,Sewalls 1,1925-01-01
+E,24047,Sewalls 2,1925-01-01
+E,24048,Belfort 1,1903-01-01
+E,24048,Belfort 2,1915-01-01
+E,24048,Belfort 3,1918-01-01
+E,24048,Eagle 1,1914-01-01
+E,24048,Eagle 2,1915-01-01
+E,24048,Eagle 3,1919-01-01
+E,24048,Eagle 4,1925-01-01
+E,24048,Effley 1,1902-01-01
+E,24048,Effley 2,1907-01-01
+E,24048,Effley 3,1910-01-01
+E,24048,Effley 4,1923-01-01
+E,24048,Elmer 1,1916-01-01
+E,24048,Elmer 2,1916-01-01
+E,24048,High Falls 1,1925-01-01
+E,24048,High Falls 2,1925-01-01
+E,24048,High Falls 3,1925-01-01
+E,24048,Moshier 1,1929-01-01
+E,24048,Moshier 2,1929-01-01
+E,24048,Soft Maple 1,1925-01-01
+E,24048,Soft Maple 2,1925-01-01
+E,24048,Taylorville 1,1913-01-01
+E,24048,Taylorville 2,1913-01-01
+E,24048,Taylorville 3,1913-01-01
+E,24048,Taylorville 4,1927-01-01
+E,24049,Prospect,1959-01-01
+E,24049,Trenton Falls 5,1919-01-01
+E,24049,Trenton Falls 6,1919-01-01
+E,24049,Trenton Falls 7,1922-01-01
+E,24050,Inghams 1,1912-01-01
+E,24050,Inghams 2,1912-01-01
+E,24056,Blake,1957-01-01
+E,24056,Five Falls,1955-01-01
+E,24056,Rainbow Falls,1956-01-01
+E,24056,South Colton,1954-01-01
+E,24056,Stark,1957-01-01
+E,24057,Colton 1,1962-01-01
+E,24057,Colton 2,1918-01-01
+E,24057,Colton 3,1928-01-01
+E,24057,East Norfolk,1928-01-01
+E,24057,Hannawa Falls 1,1914-01-01
+E,24057,Hannawa Falls 2,1920-01-01
+E,24057,Higley 1,1913-01-01
+E,24057,Higley 2,1913-01-01
+E,24057,Higley 3,1943-01-01
+E,24057,Higley 4,1943-01-01
+E,24057,Norfolk,1928-01-01
+E,24057,Norwood,1928-01-01
+E,24057,Raymondville,1928-01-01
+E,24057,Sugar Island 1,1924-01-01
+E,24057,Sugar Island 2,1924-01-01
+E,24057,Yaleville 1,1940-01-01
+E,24057,Yaleville 2,1940-01-01
+E,24146,Madison Wind Power,2000-09-01
+E,323574,Maple Ridge Wind 1,2006-01-01
+E,323611,Maple Ridge Wind 2,2007-12-01
+E,323593,Hampshire Paper,1987-03-01
+E,323609,Munnsville Wind Power,2007-08-20
+E,323619,DANC LFGE,2008-09-08
+E,323628,Madison County LF,2010-03-01
+E,323673,Hardscrabble Wind,2011-02-01
+E,323681,Oneida-Herkimer LFGE,2012-04-01
+E,323753,Copenhagen Wind Farm,2018-12-01
+E,323790,Roaring Brook Wind,2021-08-30
+E,323818,Number Three Wind Power,2023-07-01
+E,323821,BlueStone Wind,2024-02-01
+F,23527,NYS Dam,1990-12-01
+F,23645,Mechanicville 1,1983-09-01
+F,23645,Mechanicville 2,1983-09-01
+F,23668,Athens 1,2004-05-01
+F,23670,Athens 2,2004-05-01
+F,23677,Athens 3,2004-05-01
+F,23756,Gilboa 1,1973-07-01
+F,23757,Gilboa 2,1973-07-01
+F,23758,Gilboa 3,1973-07-01
+F,23759,Gilboa 4,1973-07-01
+F,23796,Rensselaer,1993-12-01
+F,23798,Wheelabrator Hudson Falls,1991-10-01
+F,23801,Selkirk-I,1992-03-01
+F,23799,Selkirk-II,1994-09-01
+F,23802,Indeck-Corinth,1995-07-01
+F,23900,Castleton Energy Center,1992-01-01
+F,24018,Crescent 1,1991-07-01
+F,24018,Crescent 2,1991-07-01
+F,24018,Crescent 3,1991-07-01
+F,24018,Crescent 4,1991-07-01
+F,24020,Vischer Ferry 1,1991-07-01
+F,24020,Vischer Ferry 2,1991-07-01
+F,24020,Vischer Ferry 3,1991-07-01
+F,24020,Vischer Ferry 4,1991-07-01
+F,24051,Beardslee 1,1924-01-01
+F,24051,Beardslee 2,1924-01-01
+F,24051,Ephratah 1,1920-01-01
+F,24051,Ephratah 2,1911-01-01
+F,24051,Ephratah 3,1911-01-01
+F,24051,Ephratah 4,1911-01-01
+F,24058,E J West 1,1930-01-01
+F,24058,E J West 2,1930-01-01
+F,24058,Feeder Dam 1,1924-01-01
+F,24058,Feeder Dam 2,1924-01-01
+F,24058,Feeder Dam 3,1924-01-01
+F,24058,Feeder Dam 4,1924-01-01
+F,24058,Feeder Dam 5,1924-01-01
+F,24058,Sherman Island 2,1923-01-01
+F,24058,Sherman Island 3,1923-01-01
+F,24058,Sherman Island 4,1923-01-01
+F,24058,Sherman Island 5,1923-01-01
+F,24058,Spier Falls 1,1924-01-01
+F,24058,Spier Falls 2,1930-01-01
+F,24058,Stewarts Bridge 1,1952-01-01
+F,24059,Johnsonville 1,1909-01-01
+F,24059,Johnsonville 2,1909-01-01
+F,24059,Schaghticoke 1,1908-01-01
+F,24059,Schaghticoke 2,1908-01-01
+F,24059,Schaghticoke 3,1908-01-01
+F,24059,Schaghticoke 4,1908-01-01
+F,24059,School Street 1,1974-01-01
+F,24059,School Street 2,1915-01-01
+F,24059,School Street 3,1915-01-01
+F,24059,School Street 4,1922-01-01
+F,24059,School Street 5,1924-01-01
+F,323560,Bethlehem GS1,2005-07-01
+F,323561,Bethlehem GS2,2005-07-01
+F,323562,Bethlehem GS3,2005-07-01
+F,323577,Colonie LFGE,2006-03-01
+F,323615,Albany LFGE,1998-05-01
+F,323630,Fulton LFGE,2010-06-04
+F,323632,Beacon LESR,2010-11-29
+F,323656,Empire CC1,2010-09-02
+F,323658,Empire CC2,2010-09-02
+F,323717,LaChute,1987-12-01
+F,323755,KCE NY 1,2019-03-13
+F,323763,Dahowa Hydroelectric,1987-12-01
+F,323811,Branscomb Solar,2021-12-18
+F,323810,Darby Solar,2023-07-01
+F,323812,Regan Solar,2022-12-28
+F,323813,Grissom Solar,2023-02-23
+F,323814,Stillwater Solar,2024-02-01
+F,323815,Pattersonville Solar,2024-02-24
+F,323833,Albany County Solar 1,2024-02-15
+F,323834,Albany County Solar 2,2024-02-15
+F,323840,East Point Solar,2024-04-25
+F,323847,High River Solar,2024-07-03
+G,23526,Bowline 1,1972-09-01
+G,23595,Bowline 2,1974-05-01
+G,23586,Danskammer 1,1951-12-01
+G,23589,Danskammer 2,1954-09-01
+G,23590,Danskammer 3,1959-10-01
+G,23591,Danskammer 4,1967-09-01
+G,23587,Roseton 1,1974-12-01
+G,23588,Roseton 2,1974-09-01
+G,23607,Grahamsville,1956-12-01
+G,23608,Neversink,1953-12-01
+G,23611,Coxsackie GT,1969-12-01
+G,23639,Hillburn GT,1971-04-01
+G,23640,Shoemaker GT,1971-05-01
+G,23641,Mongaup 1,1923-07-01
+G,23641,Mongaup 2,1923-07-01
+G,23641,Mongaup 3,1923-07-01
+G,23641,Mongaup 4,1926-01-01
+G,23641,Rio,1927-12-01
+G,23641,Swinging Bridge 2,1930-02-01
+G,23654,Ashokan 1,1982-11-01
+G,23654,Ashokan 2,1982-11-01
+G,23765,DCRRA,1987-09-01
+G,323627,West Delaware Hydro,1988-12-01
+G,323721,CPV Valley CC1,2018-03-01
+G,323722,CPV Valley CC2,2018-03-01
+G,323756,Cricket Valley CC1,2019-10-29
+G,323757,Cricket Valley CC2,2020-01-03
+G,323758,Cricket Valley CC3,2020-01-17
+G,323819,Pomona ESR,2023-07-07
+H,23653,Wheelabrator Westchester,1984-04-01
+J,23512,Arthur Kill ST 2,1959-08-01
+J,23513,Arthur Kill ST 3,1969-06-01
+J,23515,Brooklyn Navy Yard,1996-11-01
+J,23523,Astoria GT 01,1967-07-01
+J,24149,Astoria 2,1954-03-01
+J,23516,Astoria 3,1958-09-01
+J,23518,Astoria 5,1962-05-01
+J,23533,Ravenswood ST 01,1963-02-01
+J,23534,Ravenswood ST 02,1963-05-01
+J,23535,Ravenswood ST 03,1965-06-01
+J,23820,Ravenswood CC 04,2004-05-01
+J,323558,East River 1,2005-04-01
+J,323559,East River 2,2005-04-05
+J,23660,East River 6,1951-11-01
+J,23524,East River 7,1955-06-01
+J,23786,Linden Cogen,1992-05-01
+J,323774,KIAC_JFK (BTM:NG),1995-02-01
+J,24114,Gowanus 2-1,1971-06-01
+J,24115,Gowanus 2-2,1971-06-01
+J,24116,Gowanus 2-3,1971-06-01
+J,24117,Gowanus 2-4,1971-06-01
+J,24118,Gowanus 2-5,1971-06-01
+J,24119,Gowanus 2-6,1971-06-01
+J,24120,Gowanus 2-7,1971-06-01
+J,24121,Gowanus 2-8,1971-06-01
+J,24122,Gowanus 3-1,1971-07-01
+J,24123,Gowanus 3-2,1971-07-01
+J,24124,Gowanus 3-3,1971-07-01
+J,24125,Gowanus 3-4,1971-07-01
+J,24126,Gowanus 3-5,1971-07-01
+J,24127,Gowanus 3-6,1971-07-01
+J,24128,Gowanus 3-7,1971-07-01
+J,24129,Gowanus 3-8,1971-07-01
+J,24156,Gowanus 5,2001-08-01
+J,24157,Gowanus 6,2001-08-01
+J,24152,Kent,2001-08-01
+J,24155,Pouch,2001-08-01
+J,24158,Hellgate 1,2001-08-01
+J,24159,Hellgate 2,2001-08-01
+J,24160,Harlem River 1,2001-08-01
+J,24161,Harlem River 2,2001-08-01
+J,24162,Vernon Blvd 2,2001-08-01
+J,24163,Vernon Blvd 3,2001-08-01
+J,24228,Narrows 1-1,1972-05-01
+J,24229,Narrows 1-2,1972-05-01
+J,24230,Narrows 1-3,1972-05-01
+J,24231,Narrows 1-4,1972-05-01
+J,24232,Narrows 1-5,1972-05-01
+J,24233,Narrows 1-6,1972-05-01
+J,24234,Narrows 1-7,1972-05-01
+J,24235,Narrows 1-8,1972-05-01
+J,24236,Narrows 2-1,1972-06-01
+J,24237,Narrows 2-2,1972-06-01
+J,24238,Narrows 2-3,1972-06-01
+J,24239,Narrows 2-4,1972-06-01
+J,24240,Narrows 2-5,1972-06-01
+J,24241,Narrows 2-6,1972-06-01
+J,24242,Narrows 2-7,1972-06-01
+J,24243,Narrows 2-8,1972-06-01
+J,323568,Astoria CC 1,2006-01-01
+J,323569,Astoria CC 2,2006-01-01
+J,323581,Astoria East Energy - CC1,2006-04-01
+J,323582,Astoria East Energy - CC2,2006-04-01
+J,323677,Astoria Energy 2 - CC3,2011-07-01
+J,323678,Astoria Energy 2 - CC4,2011-07-01
+J,323682,Bayonne EC CTG1,2012-06-01
+J,323683,Bayonne EC CTG2,2012-06-01
+J,323684,Bayonne EC CTG3,2012-06-01
+J,323685,Bayonne EC CTG4,2012-06-01
+J,323686,Bayonne EC CTG5,2012-06-01
+J,323687,Bayonne EC CTG6,2012-06-01
+J,323688,Bayonne EC CTG7,2012-06-01
+J,323689,Bayonne EC CTG8,2012-06-01
+J,323749,Bayonne EC CTG9,2018-06-01
+J,323750,Bayonne EC CTG10,2018-06-01
+K,1652,Greenport IC 4,1957-06-06
+K,1652,Greenport IC 5,1965-07-08
+K,1652,Greenport IC 6,1971-09-17
+K,1660,Freeport 1-2,1949-08-01
+K,1660,Freeport 1-3,1954-08-01
+K,1660,Freeport 2-3,1973-05-01
+K,1661,Charles P Keller 09,1954-09-01
+K,1661,Charles P Keller 10,1954-09-01
+K,1661,Charles P Keller 11,1962-09-01
+K,1661,Charles P Keller 12,1967-09-01
+K,1661,Charles P Keller 13,1974-09-01
+K,1661,Charles P Keller 14,1994-09-01
+K,23522,Wading River 1,1989-08-01
+K,23547,Wading River 2,1989-08-01
+K,23601,Wading River 3,1989-08-01
+K,23545,Barrett ST 01,1956-11-01
+K,23546,Barrett ST 02,1963-10-01
+K,23704,Barrett GT 01,1970-06-01
+K,23705,Barrett GT 02,1970-06-01
+K,23706,Barrett 03,1970-06-01
+K,23707,Barrett 04,1970-07-01
+K,23708,Barrett 05,1970-07-01
+K,23709,Barrett 06,1970-07-01
+K,23711,Barrett 08,1970-07-01
+K,23700,Barrett 09,1971-06-01
+K,23701,Barrett 10,1971-06-01
+K,23702,Barrett 11,1971-06-01
+K,23703,Barrett 12,1971-06-01
+K,23551,Northport 1,1967-07-01
+K,23552,Northport 2,1968-06-01
+K,23553,Northport 3,1972-07-01
+K,23650,Northport 4,1977-12-01
+K,24210,Port Jefferson GT 02,2002-07-01
+K,24211,Port Jefferson GT 03,2002-07-01
+K,23555,Port Jefferson 3,1958-11-01
+K,23616,Port Jefferson 4,1960-11-01
+K,23647,Hempstead (RR),1989-10-01
+K,23688,Glenwood GT 02,1972-06-01
+K,23689,Glenwood GT 03,1972-06-01
+K,24219,Glenwood GT 04,2002-06-01
+K,24220,Glenwood GT 05,2002-06-01
+K,23690,Holtsville 01,1974-07-01
+K,23691,Holtsville 02,1974-07-01
+K,23692,Holtsville 03,1974-07-01
+K,23693,Holtsville 04,1974-07-01
+K,23694,Holtsville 05,1974-07-01
+K,23695,Holtsville 06,1975-07-01
+K,23696,Holtsville 07,1975-07-01
+K,23697,Holtsville 08,1975-07-01
+K,23698,Holtsville 09,1975-07-01
+K,23699,Holtsville 10,1975-07-01
+K,23715,Shoreham 1,1971-07-01
+K,23716,Shoreham 2,1984-04-01
+K,24213,Shoreham GT3,2002-08-01
+K,24214,Shoreham GT4,2002-08-01
+K,23717,East Hampton GT 01,1970-12-01
+K,23722,East Hampton 2,1962-12-01
+K,23722,East Hampton 3,1962-12-01
+K,23722,East Hampton 4,1962-12-01
+K,23719,Southold 1,1964-08-01
+K,23720,S Hampton 1,1963-03-01
+K,23764,Freeport CT 1,2004-06-01
+K,23818,Freeport CT 2,2004-03-01
+K,23794,Flynn,1994-05-01
+K,23814,Greenport GT1,2003-07-02
+K,24212,Far Rockaway GT1,2002-07-01
+K,23815,Far Rockaway GT2,2003-07-02
+K,23823,Bethpage,1989-09-01
+K,323564,Bethpage 3,2005-05-01
+K,323586,Bethpage GT4,2002-07-01
+K,24151,Stony Brook (BTM:NG),1995-04-01
+K,24164,Brentwood,2001-08-01
+K,24216,Pilgrim GT1,2002-08-01
+K,24217,Pilgrim GT2,2002-08-01
+K,323563,Pinelawn Power 1,2005-06-01
+K,323624,Caithness_CC_1,2009-08-01
+K,323679,Islip (RR),1990-03-01
+K,323691,Long Island Solar Farm,2011-11-01
+K,323806,Calverton Solar,2022-06-02
+K,323839,South Fork Wind,2024-07-16
+K,323704,Babylon (RR),1989-04-01
+K,323705,Huntington (RR),1991-12-01
+A,23774,Allied Frozen Storage,2008-05-01
+A,23774,Burt Dam Hydro,1987-12-01
+A,23774,Cal Ban Power,1995-06-01
+A,23774,Hydrocarbon-Algny,1992-12-01
+A,23774,Laidlaw Energy,1991-07-01
+A,23774,Laidlaw Energy,1991-07-01
+A,23774,Sustainable Bioelectric LLC,2014-03-01
+A,23808,General Mills Inc,1988-12-01
+B,5059,Mills Mills,1906-07-01
+B,5060,Mt Morris,1916-07-01
+B,23774,United States Gypsum,2009-11-01
+B,323694,Synergy Biogas,2012-09-01
+C,5013,AA Dairy,1998-06-01
+C,5014,Auburn - Mill St.,1981-10-01
+C,5015,Auburn - No. Div.St,1992-12-01
+C,5019,Montville Falls,1992-08-01
+C,5020,Waterloo 2,1998-06-01
+C,5021,Waterloo 3,1998-06-01
+C,5022,Waterloo 4,1998-06-01
+C,5052,Oswego IC 1,1967-08-01
+C,5053,Oswego IC 2,1976-02-01
+C,5054,Oswego IC 3,1980-07-01
+C,23627,Seneca Falls 1,1998-06-01
+C,23627,Seneca Falls 2,1998-06-01
+C,23627,Seneca Falls 4,1998-06-01
+C,23634,City of Oswego (High Dam),1994-02-01
+C,23634,Nottingham High School,1988-06-01
+C,23634,Onondaga Energy Partners,1987-12-01
+C,23634,Oswego County,1986-03-01
+C,23634,Oswego Hydro Partners LP (Phoenix),1990-12-01
+C,23634,Seneca Limited,1985-12-01
+C,23634,Wave Hydro LLC,2010-02-07
+C,23987,Onondaga County,1994-12-01
+D,5016,Chasm Falls Hydro,1982-03-01
+D,5018,Harris Lake,1967-08-01
+D,23913,Lower Saranac 1,1990-10-01
+D,23913,Lower Saranac 2,1990-10-01
+D,23913,Lower Saranac 3,1990-10-01
+D,23915,Alice Falls 1,1991-11-01
+D,23915,Alice Falls 2,1991-11-01
+D,24055,Azure Mountain,1993-08-01
+D,24055,Bellows Towers,1987-06-01
+D,24055,Franklin Hydro,1995-03-01
+D,24055,Oakvale Construction,2009-11-01
+D,24055,Synergics - Union Falls,1987-12-01
+D,24055,Village of Saranac Lake,1996-12-01
+D,323578,Chateaugay High Falls,1987-12-01
+E,1656,Fortis Energy - Philadelphia,1986-08-01
+E,23633,Adams Hydro,1987-11-01
+E,23633,Algon.-Herkimer,1987-12-01
+E,23633,Algon.-Otter Creek,1986-11-01
+E,23633,Beaver Falls #1,1986-01-01
+E,23633,Beaver Falls #2,1986-01-01
+E,23633,Black River Hyd#1 - Rock Isl.,1984-07-01
+E,23633,Black River Hyd#2 - Denley,1985-12-01
+E,23633,Black River Hyd#3 - Pt. Leyden,1984-07-01
+E,23633,"Burrstone Engy Center, LLC LU",2009-11-01
+E,23633,"Burrstone Engy Center, LLC U",2009-11-01
+E,23633,C.H.I. (Dexter) Hydro,1988-01-01
+E,23633,C.H.I. (Diamond Is),1986-01-01
+E,23633,C.H.I. (Fowler),1986-01-01
+E,23633,C.H.I. (Hailsboro #3),1986-01-01
+E,23633,C.H.I. (Hailsboro #4),1986-01-01
+E,23633,C.H.I. (Hailsboro #6),1986-01-01
+E,23633,C.H.I. (Theresa),1986-01-01
+E,23633,Cellu-Tissue Corp - Natural Dam,1986-01-01
+E,23633,City of Utica - Sand Road,1993-05-01
+E,23633,City of Utica -Trenton Falls,1993-02-01
+E,23633,City of Watertown,1986-01-01
+E,23633,Copenhagen Assoc.,1986-01-01
+E,23633,Cranberry Lake,1987-12-01
+E,23633,Empire Hydro Partners,1984-11-01
+E,23633,Forestport Hydro,1987-12-01
+E,23633,Fortis Energy - Diana,1985-07-01
+E,23633,Hewittville Hydro,1984-07-01
+E,23633,Hollow Dam Power,1987-12-01
+E,23633,Indian Falls HY,1986-01-01
+E,23633,Kayuta Lake,1988-05-01
+E,23633,Kings Falls,1988-05-01
+E,23633,Long Falls Hydro,1991-06-01
+E,23633,Lyonsdale Assoc. (Burrows),1984-07-01
+E,23633,Newport Hydro Assoc.,1987-12-01
+E,23633,Northbrook Carthage,1986-01-01
+E,23633,Ogdensburg Hydro,1987-12-01
+E,23633,Sandy Hollow Hydro Assoc.,1986-09-01
+E,23633,St. Elizabeth Medical Center,2012-02-01
+E,23633,Stillwater Assoc.,1987-01-01
+E,23633,Tannery Island,1986-01-01
+E,23633,Unionville Hydro,1984-07-01
+E,23633,Village of Gouverneur,1986-01-01
+E,23633,Village of Potsdam,1986-01-01
+E,23633,Village of Potsdam 2,2014-04-01
+E,23735,Sissonville,1990-08-01
+E,23780,Fort Drum,2013-05-30
+E,23807,Fortis - Dolgeville,1985-07-01
+E,24013,Little Falls Hydro,1987-01-01
+E,24016,Fortis Energy - Moose River,1987-09-01
+E,24023,Pyrites Assoc.,1985-12-01
+E,323669,Goodyear Lake,1980-07-01
+F,1655,International Paper - Curtis,1986-01-01
+F,1655,International Paper - Palmer,1986-01-01
+F,23643,Boralex - Middle Falls,1989-12-01
+F,23643,Champlain Spinner,1992-07-01
+F,23643,Chittenden Falls,1995-12-01
+F,23643,Christine Falls Hydro,1987-12-01
+F,23643,City of Watervliet Hydro,1986-01-01
+F,23643,Cons. HY-Victory,1986-12-01
+F,23643,Cottrell Paper,1987-01-01
+F,23643,Edison Hydro Electric,2009-11-01
+F,23643,Finch Paper LLC - Glens Falls,2009-11-01
+F,23643,Finch Pruyn,1989-12-01
+F,23643,Fort Miller Assoc (Hudson River),1985-10-01
+F,23643,Gloversville Johnstown WWT,2010-01-01
+F,23643,Green Island Power Authority,1971-01-01
+F,23643,Hollings&Vose-Center,1986-01-01
+F,23643,Hollings&Vose-Lower,1986-01-01
+F,23643,Hollings&Vose-Upper,1986-01-01
+F,23643,Hoosick Falls,1988-08-01
+F,23643,Mechanicville,2005-03-01
+F,23643,Mount Ida Hydro,1986-01-01
+F,23643,Mountainaire Massage Spa,2009-11-01
+F,23643,Riverrat Glass & Electric,1986-01-01
+F,23643,Stillwater Hydro Partners LP,1993-04-01
+F,23643,Stuyvesant Falls Hydro,2013-02-01
+F,23643,Synergics - Middle Greenwich,1987-12-01
+F,23643,Synergics - Upper Greenwich,1987-12-01
+F,23643,Town of Wells (Lake Algonquin),1987-12-01
+F,23643,Tri-City JATC,2009-11-01
+F,23643,Valatie Falls,1992-12-01
+F,23643,Valley Falls Assoc.,1985-08-01
+F,23737,Warrensburg,1988-12-01
+F,23824,Fourth Branch,1987-12-01
+F,24011,Boralex - Hudson Falls,1995-10-01
+F,24028,Boralex - South Glens Falls,1994-12-01
+F,24058,Sherman Island 1,2009-03-01
+F,24058,Sherman Island 6,2009-02-02
+F,24058,Stewarts Bridge 2,2013-06-01
+F,24059,Schuylerville,1919-01-01
+G,5004,Millpond,1993-12-01
+G,5005,Montgomery West,1985-11-01
+G,5006,Salisbury Mills,1986-12-01
+G,5007,Wallkill,1986-12-01
+G,5055,Buttermilk Falls,1986-12-01
+G,5056,Intl. Crossroads,1987-12-01
+G,5057,Landfill G.Part19,1988-12-01
+G,5058,Middletown LFG,1988-12-01
+G,23609,Sturgeon 1,1924-01-01
+G,23609,Sturgeon 2,1924-01-01
+G,23609,Sturgeon 3,1924-01-01
+G,23610,Dashville 1,1920-01-01
+G,23610,Dashville 2,1920-01-01
+G,23754,High Falls,1986-12-01
+G,23765,Wappingers Falls,1988-12-01
+G,24148,Walden Hydro,1983-12-01
+G,323602,Groveville Hydro,1983-12-01
+I,5017,Croton Falls Hydro,1987-01-01
+J,23520,Arthur Kill GT 1,1970-06-01
+J,24138,59 St. GT 1,1969-06-01
+J,24260,74 St. GT 1,1968-10-01
+J,24261,74 St. GT 2,1968-10-01
+K,5008,Oceanside (LF),1991-02-01
+K,5009,Oyster Bay (LF),1986-07-01
+K,5010,Smithtown (LF),1985-12-01
+K,5011,South Oaks Hosp,1990-06-01
+K,5012,Yaphank (LF),1983-09-01
+K,5066,East Hampton Battery Storage,2018-08-01
+K,5068,Montauk Battery Storage,2018-12-01
+K,23712,Glenwood GT 01,1967-04-01
+K,23713,Port Jefferson GT 01,1966-12-01
+K,23714,West Babylon 4,1971-08-01
+K,23718,Northport GT,1967-03-01
+K,323752,Shoreham Solar,2018-07-01

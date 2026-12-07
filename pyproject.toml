@@ -1,0 +1,25 @@
+[project]
+name = "genx-downscale"
+version = "0.1.0"
+description = "Downscale a GenX capacity-expansion case for New York to the inputs of a sienna_ny production-cost run"
+readme = "README.md"
+requires-python = ">=3.12"
+# Lower bounds only: acorn-julia locks pandas 2.2 and sienna_ny requires pandas 3, and both should be able to install
+# this package.
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]          # acorn-julia's Combined_Capacity_*.xlsx workbooks
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
