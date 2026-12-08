@@ -86,6 +86,20 @@ def test_caps_are_nonnegative_within_static_limits_and_every_source_is_mapped(tm
         genx_ties.tie_caps(gx, day_map, sources, tie_map.iloc[1:])
 
 
+def test_fixed_cap_replaces_genx_flows_within_static_limits(tmp_path):
+    gx = genx_ties.genx_days(make_genx(tmp_path))
+    sources = grid.sources(GRID)
+    tie_map = pd.DataFrame(dict(source=sources.source, genx_lines="", share=0.0))
+    day_map = pd.DataFrame(dict(genx_rep=[1, 2]))
+    caps = genx_ties.tie_caps(gx, day_map, sources, tie_map,
+                              fixed={"Source_PJM_HTP_VFT_81": 975.0, "Source_NEISO_HVDC_80": 900.0})
+    assert (caps["Source_PJM_HTP_VFT_81_import"] == 975).all() and (caps["Source_PJM_HTP_VFT_81_export"] == 975).all()
+    assert (caps["Source_NEISO_HVDC_80_import"] == 530).all()            # held to the 530 MW static limit
+    assert (caps["Source_HQ_J_81_import"] == 0).all()                    # others still follow the map (share 0)
+    with pytest.raises(ValueError, match="does not have"):
+        genx_ties.tie_caps(gx, day_map, sources, tie_map, fixed={"Source_Nowhere": 1.0})
+
+
 def test_match_days_stays_within_the_window(tmp_path):
     gx = genx_ties.genx_days(make_genx(tmp_path))
     load = np.tile(np.linspace(0.5, 1.0, 24), 365) * gx["peak"]
