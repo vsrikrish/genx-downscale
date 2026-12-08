@@ -2,8 +2,9 @@
 
 Written on 2026-12-07, before `buses`, `cpa`, `siting`, `build` and `series` existed. For each kind of resource it gives
 what acorn-julia does (`runs/mod_RE_mod_elec_iter0/construct_inputs.ipynb` and `src/python/`), what sienna_ny's
-`test_run` contains, and the rule first proposed. The last section records the decisions taken, which `siting.py`
-implements.
+`test_run` contains, and the rule first proposed. Some of those proposals were replaced (storage and offshore wind,
+for instance). The last four sections record Vivek Srikrishnan's decisions, a proposal for flexible demand, and the
+rules added while implementing them; `siting.py`'s docstring states the rules as implemented.
 
 Terms used below:
 - A pool is named by its GenX zone and covers that zone's NYISO load zones: C&E covers C and E, G-I covers G, H and I,
@@ -112,21 +113,75 @@ polygons could be an optional extra.
 
 ## Decisions (Vivek Srikrishnan, 2026-12-07)
 
-1. Sites at bus coordinates, not random points inside zone polygons. Wind and solar sited from CPAs keep the
-   capacity-weighted centroid of their CPAs as coordinates for the weather series.
-2. Hydrogen retrofits go to the buses of the gas units retired in the same pool. Where no gas retires in the pool, or
-   GenX builds new hydrogen, hydrogen goes to gas units sampled from the existing fleet, of the same type where the
-   pool has one. The heat rate is the units' own by default, or one value for every unit (`--hydrogen-heat-rate
-   6.08`, test_run's value).
-3. Buses matter less than zones, since the interface limits are the constraints that bind. New nuclear goes to the
-   pool's existing nuclear bus, else the pool's largest-load bus; `--nuclear-bus POOL=BUS` chooses another.
-4. With CPA output, each CPA goes to its nearest bus in the pool. Without it, and for a cluster with no CPA in New
-   York, each cluster is spread over the pool's buses in proportion to the reference run's capacity of that kind, or
-   evenly where the reference run has none.
+1. Units sit at bus coordinates, not at random points inside zone polygons.
+2. Hydrogen goes to the locations of retired gas units, with either their heat rate or the value in sienna_ny's
+   `FULL_SIMULATION.jl`. Where gas is not retired in a zone and GenX builds new hydrogen instead of retrofits, gas
+   plants are sampled from the existing fleet for the plant parameters.
+3. We have found that buses matter less than zones, since the interface limits are the main binding constraints.
+4. Wind and solar clusters can be allocated in proportion to the resources at the zone's buses, or evenly over them;
+   each CPA going to its nearest bus also works.
 5. CPAs outside New York are dropped.
 6. Rooftop PV counts as distributed solar.
 7. Hydro is scaled to GenX's capacity per pool.
-8. Luan Brito built test_run's GenX-derived configs.
+8. Luan Brito built test_run's GenX-derived configs; which GenX solution they came from is not known.
+9. Pumped hydro in F stays at bus 40, as in test_run; which of F's buses it uses matters little.
 
-Pumped hydro in F stays at bus 40, as in test_run; which of F's buses it uses matters little.
+## Decisions (Vivek Srikrishnan, 2026-12-08)
+
+1. Hydrogen units use a heat rate of 6.08 MMBtu/MWh, the value in `FULL_SIMULATION.jl`'s commented-out parameters
+   and in test_run. The file's header comment gives 6.38 MMBtu/MWh for combined cycle.
+2. Gas units stay retired whole, so a pool's gas capacity can differ from GenX's (least-cost case: F has 284 MW more
+   than GenX, J 352 MW less, and B none of GenX's 16 MW). GenX does not compute capital costs for individual units,
+   so the difference is accepted.
+3. Biomass (171 MW in the least-cost case) is left out because it is small.
+4. Flexible demand (1,219 MW in the least-cost case) needs a plan; see the proposal below. Later the same day: it
+   will be a virtual battery (item 3 below), built on a later fork of sienna_ny, not this one.
+
+## Flexible demand (proposal; virtual battery chosen, for a later fork)
+
+In the least-cost case, New York's flexible demand is 1,200 MW of light-duty EV charging (`trans_light_duty_1`) and
+19 MW of residential water heating (`res_water_heat_1`); the other three flexible-demand technologies (residential
+and commercial space heating and cooling, commercial water heating) are zero. All of it is existing capacity that
+GenX left unchanged (StartCap = EndCap).
+
+1. Get GenX's flexible-demand inputs, which the local copies of the case lack: each resource's
+   `Max_Flexible_Demand_Delay`, `Max_Flexible_Demand_Advance` and `Flexible_Demand_Energy_Eff`, and its hourly
+   profile from `Generators_variability.csv`.
+2. Check whether sienna_ny's load already includes this demand. GenX's flexible demand only moves demand between
+   hours, so its baseline profile is part of `Demand_data.csv` (PowerGenome adds it to the regional load).
+   sienna_ny's load includes `load_ev` (scaled by 0.2166 in test_run). If the scaled EV energy matches GenX's EV
+   energy, sienna_ny already has this demand, and only its timing needs to become flexible.
+3. PowerSimulations 0.33.5 has no formulation that shifts load in time: StaticPowerLoad is fixed, and
+   PowerLoadInterruption and PowerLoadDispatch curtail load at a cost. Flexible demand could be represented in two
+   ways:
+   - A virtual battery per zone, written to `storage_config.csv` and sited as storage is. Its power is the flexible
+     capacity, its energy that times the maximum delay, its efficiency GenX's, and its state of charge returns to the
+     starting value at the end of each simulation step (each day's problem). This needs two changes to sienna_ny: a
+     per-unit storage efficiency in place of the fixed 0.92, and an end-of-step energy target for these units only.
+     The battery limits only the energy deferred at any time. It does not limit how long each MWh waits, or how much
+     demand is deferred in an hour, which GenX caps at that hour's flexible demand (the profile in step 1).
+   - A custom PowerSimulations formulation with GenX's flexible-demand constraints. It reproduces GenX's
+     representation but needs a new device model in sienna_ny.
+4. Run one year with flexible demand and the same year without it, and compare load shedding and hydrogen use.
+
+## Rules added while implementing (not yet reviewed)
+
+- Wind and solar placed from CPAs keep the capacity-weighted centroid of their cluster's CPAs at each bus as
+  coordinates for the weather series, instead of the bus's.
+- With CPA output, each CPA goes to its nearest bus in its pool. Clusters with no CPA in New York, existing wind and
+  solar, and offshore wind (GenX's CPA table has no offshore clusters) are spread in proportion to the reference
+  run's capacity of that kind in the pool, or evenly where it has none. Offshore wind therefore sits at onshore bus
+  coordinates, and a weather-based series for it needs offshore points.
+- Storage and distributed solar are split across a pool's NYISO zones by baseline load, each zone's share at its
+  largest-load bus. Battery technologies stay separate units, so each keeps its duration.
+- New hydrogen, and retrofits in a pool where no gas retires, go to gas units sampled from the pool's existing fleet:
+  units of the hydrogen technology's type (combined cycle, or combustion turbines and jet engines), else any gas
+  unit. This samples for all new hydrogen, including in pools where gas retires; decision 2 of 2026-12-07 sampled
+  only where no gas retires. In a pool with no gas units, the capacity is split by zone load. Every hydrogen unit has
+  a heat rate of 6.08 MMBtu/MWh (decision of 2026-12-08). `--hydrogen-heat-rate plant` gives each unit the
+  capacity-weighted heat rate of the gas units at its bus, or, in a pool with no gas units, of units sampled
+  elsewhere in New York.
+- Existing nuclear units are retired oldest first, by Gold Book in-service date, to GenX's existing nuclear in the
+  pool. New nuclear goes to the bus of the pool's oldest kept nuclear unit, else the pool's largest-load bus;
+  `--nuclear-bus POOL=BUS` chooses another.
 

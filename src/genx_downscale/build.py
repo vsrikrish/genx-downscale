@@ -1,24 +1,26 @@
 """Write a sienna_ny run's config/gen/ from one GenX solution: every generator and storage file.
 
 Gas comes from gas.py and everything else from siting.py (the rules are in its docstring). The new run starts from a
-reference run: its config/grid/, config/load/ and simulation.json are copied when the new run lacks them, its buses
-and baseline load decide where capacity goes, and its wind, utility solar and hydro plants are what capacity without
-CPA locations is spread like.
+reference run, whose config/grid/, config/load/ and simulation.json are copied when the new run lacks them. Capacity
+is placed at the reference run's buses, using their baseline load. Wind and solar without CPA locations are spread
+over a pool's buses in proportion to the reference run's wind and utility solar capacity, and its hydro plants are
+scaled to GenX's hydro capacity.
 
 Writes to <out>/config/gen/:
 - thermal_config.csv (with gas.py's _matching.csv and _retired.csv), nuclear_config.csv, hydrogen_config.csv,
   pumped_config.csv, storage_config.csv, wind_config.csv, solar_upv_config.csv, solar_dpv_config.csv and
   hydro_config.csv, in sienna_ny's columns;
-- sites.csv: every unit that needs an hourly series (wind, utility and distributed solar, hydro), with the config
-  file it is in, class, GenX resource, pool, zone, bus, latitude and longitude for the weather series, Pmax, and how
-  it was placed (cpa: from candidate project areas, with the number of CPAs and the largest CPA-to-bus distance;
-  reference: like the reference run's units; even: evenly over the pool's buses; bus: at a zone's largest-load bus;
-  reference plant: a scaled hydro plant). The weather repository reads this file;
-- capacity_check.csv: GenX's capacity and the capacity written, per pool and class;
+- sites.csv: one row per unit that needs an hourly series (wind, utility and distributed solar, hydro), with its
+  config file, class, GenX resource, pool, zone, bus, latitude and longitude for the weather series, and Pmax. The
+  source column says how the unit was placed: cpa (from candidate project areas; cpas and max_km give the number of
+  CPAs and the largest CPA-to-bus distance), reference (in proportion to the reference run's units), even (evenly
+  over the pool's buses), bus (at a zone's largest-load bus) or reference plant (a scaled hydro plant). The weather
+  repository reads this file;
+- capacity_check.csv: GenX's capacity and the capacity written, per pool and group of classes;
 - nuclear_report.csv and hydrogen_report.csv: the nuclear units kept and the gas units hydrogen was placed at.
 
-New wind and solar units have names that the run's series files lack; until the weather repository writes them,
-series.py can borrow the series of the nearest reference unit.
+Wind and solar units get new names (<technology>_<bus>, dpv_<bus>) that the reference run's series files lack; until
+the weather repository writes their series, series.py copies the series of the nearest reference unit.
 
 Example:
   python -m genx_downscale.build --genx <GenX case dir> \\
@@ -49,7 +51,8 @@ def _copy_reference(run, out):
 
 def build(genx, run, out, cpa_path=None, case_id=None, iteration=None, mga=None, gas_scale=1.0,
           gas_method="oldest_first", seed=0, fuel_prices=None, pre_retire=None, split_combined=False,
-          hydrogen_heat_rate="plant", hydrogen_fuel_price=siting.HYDROGEN_FUEL_PRICE, nuclear_bus=None):
+          hydrogen_heat_rate=siting.HYDROGEN_HEAT_RATE, hydrogen_fuel_price=siting.HYDROGEN_FUEL_PRICE,
+          nuclear_bus=None):
     run, out = Path(run), Path(out)
     gen = out / "config" / "gen"
     gen.mkdir(parents=True, exist_ok=True)
@@ -77,7 +80,8 @@ def build(genx, run, out, cpa_path=None, case_id=None, iteration=None, mga=None,
     if cpa_path:
         cpas, it, dropped = C.read(cpa_path, cap)
         print(f"CPA table: iter {it}; {len(cpas)} CPAs in New York; {len(dropped)} clusters with capacity but no CPA "
-              f"in New York ({dropped.sum():.0f} MW, spread like the reference run instead)")
+              f"in New York ({dropped.sum():.0f} MW, spread over their pools' buses in proportion to the reference "
+              f"run's capacity instead)")
     wind = siting.wind_solar(cap, buses, siting.WIND, pd.read_csv(ref / "wind_config.csv"), cpas)
     upv = siting.wind_solar(cap, buses, siting.SOLAR, pd.read_csv(ref / "solar_upv_config.csv"), cpas)
 
@@ -114,11 +118,11 @@ def build(genx, run, out, cpa_path=None, case_id=None, iteration=None, mga=None,
           f"{len(storage)} storage, {len(wind)} wind, {len(upv)} utility solar, {len(dpv)} distributed solar and "
           f"{len(hydro)} hydro units")
     off = check[(check.difference_mw.abs() > 1) & (check.note == "")]
-    print("capacity written equals GenX's in every pool and class" if off.empty else
-          f"capacity written differs from GenX's:\n{off.round(1).to_string(index=False)}")
+    print("capacity written is within 1 MW of GenX's in every pool and group" if off.empty else
+          f"capacity written differs from GenX's by more than 1 MW:\n{off.round(1).to_string(index=False)}")
     skipped = check[check.note != ""]
     if len(skipped):
-        print("not written (not modelled in sienna_ny): " +
+        print("not written (not modeled in sienna_ny): " +
               ", ".join(f"{r.group} {r.genx_mw:.0f} MW in {r.pool}" for r in skipped.itertuples()))
     return check
 
@@ -140,14 +144,19 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="run directory to write")
     ap.add_argument("--fuel-prices", help="sienna_ny's weekly fuel prices, for the gas units' COST_1")
     ap.add_argument("--gas-scale", type=float, default=1.0, help="multiplier on GenX's gas capacity (default 1)")
-    ap.add_argument("--gas-method", choices=gas.METHODS, default="oldest_first")
+    ap.add_argument("--gas-method", choices=gas.METHODS, default="oldest_first",
+                    help="how gas.py chooses units to retire (default oldest_first)")
     ap.add_argument("--seed", type=int, default=0, help="seed for random gas retirement and hydrogen sampling")
     ap.add_argument("--pre-retire", help="CSV of gas PTIDs to retire first")
-    ap.add_argument("--split-combined", action="store_true", help="gas.py's acorn-julia split of C&E and G-I")
-    ap.add_argument("--hydrogen-heat-rate", default="plant",
-                    help='"plant" (the gas units\' own heat rates, default) or MMBtu/MWh for every hydrogen unit, '
-                         f"e.g. {siting.HYDROGEN_HEAT_RATE} as in test_run")
-    ap.add_argument("--hydrogen-fuel-price", type=float, default=siting.HYDROGEN_FUEL_PRICE, help="$/MMBtu")
+    ap.add_argument("--split-combined", action="store_true",
+                    help="split the C&E and G-I gas targets by existing gas capacity, as acorn-julia does")
+    ap.add_argument("--hydrogen-heat-rate", default=str(siting.HYDROGEN_HEAT_RATE),
+                    help=f"hydrogen heat rate in MMBtu/MWh, the same for every unit (default "
+                         f"{siting.HYDROGEN_HEAT_RATE}, test_run's), or \"plant\" for the capacity-weighted heat rate "
+                         "of the gas units at each unit's bus (or of units sampled elsewhere in NY, for a pool with no "
+                         "gas units)")
+    ap.add_argument("--hydrogen-fuel-price", type=float, default=siting.HYDROGEN_FUEL_PRICE,
+                    help=f"hydrogen fuel price in $/MMBtu (default {siting.HYDROGEN_FUEL_PRICE}, test_run's)")
     ap.add_argument("--nuclear-bus", type=_pool_bus, action="append", default=[], metavar="POOL=BUS",
                     help="bus for a pool's new nuclear, e.g. G-I=73 (repeatable)")
     a = ap.parse_args(argv)
