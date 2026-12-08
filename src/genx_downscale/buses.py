@@ -1,8 +1,8 @@
 """The New York buses of a sienna_ny run, and the ways capacity is spread over them.
 
-Every site is a bus: a unit's coordinates are its bus's coordinates. Within a pool, capacity is split across the
-pool's buses (and so across its NYISO zones) by one of three rules: in proportion to weights (baseline load, or the
-same resource's capacity at each bus in a reference run), evenly, or to the bus nearest a point.
+Every unit sits at a bus of the run and, except for wind and solar placed from CPAs (siting.py), takes the bus's
+coordinates. Within a pool, capacity is split across the pool's buses in proportion to the reference run's capacity
+of the same kind at each bus, evenly, or to the bus nearest a point.
 """
 from pathlib import Path
 
@@ -48,13 +48,9 @@ def spread(total, buses, weights=None):
     return pd.Series(total * w / w.sum(), index=buses.bus_id.to_numpy())
 
 
-def by_load(total, buses):
-    """Split total over buses in proportion to their baseline load (evenly if none of them has load)."""
-    return spread(total, buses, buses.load.to_numpy())
-
-
 def by_reference(total, buses, reference_mw):
-    """Split total in proportion to a reference capacity per bus (a Series bus_id -> MW), evenly if it has none."""
+    """Split total in proportion to a reference capacity per bus (a Series bus_id -> MW), or evenly if the reference
+    has no capacity at these buses."""
     return spread(total, buses, buses.bus_id.map(reference_mw).fillna(0.0).to_numpy())
 
 
