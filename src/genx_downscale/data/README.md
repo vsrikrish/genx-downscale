@@ -20,4 +20,5 @@ Reference data for the package's modules.
   the least-cost solution of the inputs_p3 base study; check it before using another GenX network.
 - `existing_nuclear.csv`: the four existing NY nuclear units (Ginna, FitzPatrick, Nine Mile Point 1 and 2) as
   sienna_ny's `runs/test_run/config/gen/nuclear_config.csv` has them (commit f1d2d07 of the vsrikrish/sienna_ny fork),
-  with each unit's PTID added from `goldbook_2026_in_service.csv`. `siting.py` retires them by those in-service dates.
+  with each unit's PTID added from `goldbook_2026_in_service.csv`. `siting.py` retires them oldest first, by their
+  in-service dates in that file.

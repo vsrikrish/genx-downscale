@@ -2,10 +2,11 @@
 
 sienna_ny looks up each wind, solar and hydro unit's capacity-factor series by Name in wind_<year>.csv,
 solar_<year>.csv and hydro_<year>.csv of its TIMESERIES_DIR. New units from build.py have names those files lack. For
-each unit in sites.csv whose name is missing, this module copies the series of the nearest reference-run unit of the
-same kind (wind_config, solar_upv_config or solar_dpv_config), preferring one in the same pool, by great-circle
-distance from the unit's latitude and longitude. The result is not a weather-based series for the new site: it
-only lets a run go ahead.
+each wind and solar unit in sites.csv, this module copies the series of the reference-run unit of the same kind
+(wind_config, solar_upv_config or solar_dpv_config) that is nearest by great-circle distance, choosing among
+reference units in the same pool when the pool has any. The copied series is for the reference unit's site, not the
+new one; it only lets a run go ahead. Hydro units keep the reference run's names, so hydro_<year>.csv is linked as it
+is.
 
 Writes <out-dir>/wind_<year>.csv and solar_<year>.csv with one column per unit of the new run, links every other
 file of --timeseries into <out-dir>, and writes <out-dir>/borrowed_series.csv (unit, the reference unit whose series

@@ -2,7 +2,7 @@
 
 GenX builds new solar and wind in clusters (e.g. NY_Z_A_utilitypv_class1_moderate_2). Its downscaling table lists the
 CPAs that make up each cluster's build, one row each, with the CPA's coordinates, its state and its capacity (cpa_mw);
-the cluster's total (EndCap) is repeated on every row. Two layouts carry this: an MGA study's
+the cluster's total (EndCap) is repeated on every row. The table comes in two layouts: an MGA study's
 CPA_downscaled_capacity_<p>.csv and acorn-julia's Selected_CPA_*.csv. Both stack several solutions under an `iter`
 column whose meaning is not documented, so the iter is chosen by matching every cluster's EndCap to the GenX solution
 being downscaled.
