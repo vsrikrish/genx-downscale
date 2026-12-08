@@ -116,10 +116,10 @@ def test_hydrogen_retrofits_go_to_retired_gas_units():
     u, report = siting.hydrogen(cap, make_buses(), gas_fleet(), retired)
     u = u.set_index("bus_id")
     assert u.pmax.to_dict() == pytest.approx({2: 100.0, 3: 200.0})
-    assert u.hydrogen_heat_rate.to_dict() == {2: 10.0, 3: 8.0}
+    assert (u.hydrogen_heat_rate == siting.HYDROGEN_HEAT_RATE).all()
     assert report.sited_at.iloc[0] == "retired gas units"
-    u, _ = siting.hydrogen(cap, make_buses(), gas_fleet(), retired, heat_rate=6.08)
-    assert (u.hydrogen_heat_rate == 6.08).all()
+    u, _ = siting.hydrogen(cap, make_buses(), gas_fleet(), retired, heat_rate="plant")
+    assert u.set_index("bus_id").hydrogen_heat_rate.to_dict() == {2: 10.0, 3: 8.0}
 
 
 def test_new_hydrogen_samples_gas_units_of_its_type():
@@ -181,14 +181,14 @@ def test_wind_solar_from_cpas_and_from_the_reference_run(tmp_path):
     assert set(k.bus_id) == {4, 5} and (k.source == "even").all() and k.Pmax.sum() == pytest.approx(10.0)
 
 
-def test_capacity_check_groups_classes_and_flags_unmodelled_ones():
+def test_capacity_check_groups_classes_and_flags_unmodeled_ones():
     cap = pd.DataFrame([cap_row("NY_Z_K_distributed_generation_1", "distributed_generation", 10.0),
                         cap_row("NY_Z_K_respv_class1_moderate_0", "rooftop_pv", 5.0),
                         cap_row("NY_Z_K_biomass_1", "biomass", 3.0)])
     written = pd.DataFrame(dict(pool=["K"], group=["distributed_solar"], mw=[15.0]))
     c = siting.capacity_check(cap, written).set_index("group")
     assert c.difference_mw["distributed_solar"] == 0.0
-    assert c.note["biomass"] == "not modelled in sienna_ny"
+    assert c.note["biomass"] == "not modeled in sienna_ny"
 
 
 def test_series_borrows_the_nearest_reference_unit(tmp_path):

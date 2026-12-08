@@ -1,31 +1,42 @@
 """Place one GenX solution's New York capacity, other than gas (gas.py), at the buses of a sienna_ny run.
 
-Rules (settled with Vivek Srikrishnan, 2026-12-07):
+Rules (2026-12-07 and 2026-12-08; docs/design.md separates Vivek Srikrishnan's decisions from the rules added while
+implementing them):
 
-- Every unit sits at a bus of the reference run, and its coordinates are the bus's. The exception is new wind and
-  solar placed from GenX's candidate project areas (CPAs): their coordinates, for the weather series, are the
-  capacity-weighted centroid of the CPAs assigned to the bus.
+- Every unit sits at a bus of the reference run (the sienna_ny run a new run starts from, such as test_run) and takes
+  the bus's coordinates. The exception is new wind and solar placed from GenX's candidate project areas (CPAs): each
+  such unit's coordinates, for the weather series, are the capacity-weighted centroid of its cluster's CPAs assigned
+  to that bus.
 - Within a GenX pool, the split across NYISO zones matters more than the choice of bus, because the interface limits
-  between zones are the constraints that bind. Storage and distributed solar (distributed_generation and rooftop
+  between zones are the main binding constraints. Storage and distributed solar (distributed_generation and rooftop
   PV) are split across the pool's zones in proportion to the zones' baseline load, and placed at each zone's bus with
   the largest baseline load.
-- New utility solar and onshore wind with CPA output: each CPA in New York goes to the nearest bus of its pool
-  (great-circle distance), and each cluster's CPAs are scaled to sum to its EndCap (cpa.py). CPAs in other states
-  are dropped. A cluster with no CPA in New York, a solution without CPA output, existing wind and solar, and
-  offshore wind are spread over the pool's buses in proportion to the reference run's capacity of the same kind
-  (wind_config.csv or solar_upv_config.csv) at each bus, or evenly over the pool's buses if it has none there.
+- New utility solar and onshore wind with CPA output: CPAs in other states are dropped, each cluster's CPAs in New
+  York are scaled to sum to its EndCap (cpa.py), so the cluster's capacity stays in New York, and each CPA goes to
+  the nearest bus of its pool by great-circle distance.
+- Other wind and utility solar is spread over the pool's buses in proportion to the reference run's capacity of the
+  same kind at each bus (wind_config.csv or solar_upv_config.csv), or evenly if the reference run has none of that
+  kind in the pool: existing wind and solar, offshore wind (GenX's CPA table has no offshore clusters), clusters with
+  no CPA in New York, and every new cluster when no CPA table is given.
 - Hydrogen: GenX's retrofits of gas plants go to the buses of the gas units that gas.py retires in the same pool, in
-  proportion to their retired capacity. New hydrogen, and retrofits in a pool where no gas retires, go to gas units
-  sampled at random (with a seed) from the existing fleet, of the same type where the pool has one. The heat rate is
-  the units' own (capacity-weighted at each bus) or a single value such as HYDROGEN_HEAT_RATE, the one test_run uses.
+  proportion to their retired capacity. New hydrogen, and retrofits in a pool where no gas retires, go to the buses
+  of gas units sampled at random (with a seed) from the existing fleet: units of the hydrogen technology's type
+  (combined cycle, or combustion turbines and jet engines) in the pool, else any gas units in the pool. If the pool
+  has no gas units, the capacity is split by zone load, as storage is. Every hydrogen unit has the heat rate
+  HYDROGEN_HEAT_RATE, unless heat_rate="plant" (build's --hydrogen-heat-rate plant). Then each unit takes the
+  capacity-weighted heat rate of the gas units at its bus, or, in a pool with no gas units, of the units sampled
+  elsewhere in New York.
 - Pumped hydro goes to the existing plants' buses (PUMPED_HYDRO_BUS); GenX pumped hydro in another pool is an error.
 - Existing nuclear: the existing units (data/existing_nuclear.csv) are retired oldest first, by Gold Book in-service
-  date, until the retired capacity reaches the excess over GenX's existing nuclear in the pool, as gas.py does. New
-  nuclear is one unit per pool, with Pmin = NEW_NUCLEAR_PMIN x Pmax, at a bus given by the caller, else at the
-  pool's existing nuclear bus, else at the pool's bus with the largest baseline load.
+  date, until the retired capacity reaches the amount by which the pool's units exceed GenX's existing nuclear there,
+  as gas.py retires gas units. Where GenX has more existing nuclear than the units, none are added; capacity_check()
+  reports the difference. New nuclear is one unit per pool, with Pmin = NEW_NUCLEAR_PMIN x Pmax, at a bus given by
+  the caller, else at the bus of the pool's oldest kept nuclear unit, else at the pool's bus with the largest
+  baseline load.
 - Hydro: the reference run's plants in each pool are scaled to GenX's hydro capacity there (conventional and small
   hydro together); GenX hydro in a pool with no reference plant is an error.
-- Biomass and flexible demand are not written: sienna_ny models neither. capacity_check() reports them.
+- Biomass and flexible demand are not written: sienna_ny models neither. Biomass is left out because it is small;
+  flexible demand awaits a plan (docs/design.md). capacity_check() reports both.
 """
 from pathlib import Path
 
@@ -38,13 +49,15 @@ from .zones import pool_of
 DATA = Path(__file__).parent / "data"
 MIN_MW = 0.01
 PUMPED_HYDRO_BUS = {"A": 54, "F": 40}    # NIAGARA W (Lewiston) and NEW SEATHED (Blenheim-Gilboa), as in test_run
-HYDROGEN_HEAT_RATE = 6.08                # MMBtu/MWh, test_run's hydrogen_config.csv ("from GenX Thermal.csv")
+HYDROGEN_HEAT_RATE = 6.08                # MMBtu/MWh, chosen 2026-12-08 (docs/design.md): test_run's value, and the
+                                         # value that FULL_SIMULATION.jl's commented-out parameters cite from GenX's
+                                         # Thermal.csv (FULL_SIMULATION.jl's header comment says 6.38)
 HYDROGEN_FUEL_PRICE = 29.26              # $/MMBtu, GenX Fuels_data.csv as cited in FULL_SIMULATION.jl
-NEW_NUCLEAR_PMIN = 0.3                   # fraction of Pmax, as test_run's new nuclear units
+NEW_NUCLEAR_PMIN = 0.3                   # fraction of Pmax, as in test_run's new nuclear units
 WIND = ("onshore_wind_existing", "onshore_wind_new", "offshore_wind")
 SOLAR = ("solar_existing", "solar_new")
 DISTRIBUTED = ("distributed_generation", "rooftop_pv")
-NOT_MODELLED = ("biomass", "flexible_demand")
+NOT_MODELED = ("biomass", "flexible_demand")
 EXISTING_NUCLEAR = r"nuclear_\d+"
 NEW_NUCLEAR = r"nuclear_nuclear_moderate_\d+"
 NUCLEAR_COLUMNS = ["Name", "bus_id", "PG", "QG", "Qmax", "Qmin", "Vn", "Base_power", "Status", "Pmax", "Pmin", "Pc1",
@@ -178,7 +191,7 @@ def _sample_gas(gas_fleet, pool, technology, mw, rng):
 
     Draws from the pool's units of the hydrogen technology's type (combined cycle for *_cc_*, combustion turbines
     and jet engines for *_ct_*), else from all the pool's gas units, else from the units of that type anywhere in New
-    York. Returns (units, whether they are in the pool).
+    York, else from any gas unit in New York. Returns (units, whether they are in the pool).
     """
     kind = "cc" if "_cc_" in technology else "ct" if "_ct_" in technology else None
     in_pool = gas_fleet[gas_fleet.zone.map(pool_of) == pool]
@@ -193,18 +206,21 @@ def _sample_gas(gas_fleet, pool, technology, mw, rng):
     raise ValueError("the gas fleet is empty")
 
 
-def hydrogen(capacity, buses, gas_fleet, retired_gas, heat_rate="plant", fuel_price=HYDROGEN_FUEL_PRICE, seed=0):
+def hydrogen(capacity, buses, gas_fleet, retired_gas, heat_rate=HYDROGEN_HEAT_RATE, fuel_price=HYDROGEN_FUEL_PRICE,
+             seed=0):
     """hydrogen_config.csv: GenX's hydrogen, each technology in each pool at the buses of existing gas units.
 
     A retrofit technology (GenX's *_retrofitng*) in a pool where gas.py retires gas goes to the retired units. Any
     other hydrogen, and retrofits in a pool where no gas retires, go to gas units sampled from gas_fleet
     (_sample_gas, with numpy's default_rng(seed)). Capacity is split in proportion to the units' Pmax at each bus.
-    If the sampled units are outside the pool, only their parameters are used and the capacity is split by zone load
-    as storage is.
+    If the sampled units are outside the pool, the capacity is split by zone load, as storage is, and the units
+    supply only the heat rate, and only with heat_rate="plant".
 
-    heat_rate is "plant" (the capacity-weighted heat rate, HeatRateLM_1, of the units at each bus) or a number in
-    MMBtu/MWh for every unit, such as HYDROGEN_HEAT_RATE. Pmin is 0, as in test_run (FULL_SIMULATION.jl sets the
-    ramp to 10% of Pmax). Returns (units, report); report has one row per pool and technology.
+    heat_rate is a number in MMBtu/MWh given to every unit (default HYDROGEN_HEAT_RATE), or "plant" for the
+    capacity-weighted heat rate (HeatRateLM_1) of the gas units at each bus (of all the sampled units, where they lie
+    outside the pool). Pmin is 0, as in test_run. hydrogen_config.csv has no ramp
+    column; FULL_SIMULATION.jl sets the ramp to 10% of Pmax. Returns (units, report); report has one row per pool and
+    technology.
     """
     zone = _bus_zone(buses)
     unknown = sorted(set(gas_fleet.bus_id) - set(zone.index))
@@ -303,5 +319,5 @@ def capacity_check(capacity, written):
     out = pd.concat([genx, written.groupby(["pool", "group"]).mw.sum().rename("written_mw")], axis=1).fillna(0.0)
     out["difference_mw"] = out.written_mw - out.genx_mw
     out = out[(out.genx_mw.abs() > MIN_MW) | (out.written_mw.abs() > MIN_MW)].reset_index()
-    out["note"] = np.where(out.group.isin(NOT_MODELLED), "not modelled in sienna_ny", "")
+    out["note"] = np.where(out.group.isin(NOT_MODELED), "not modeled in sienna_ny", "")
     return out
