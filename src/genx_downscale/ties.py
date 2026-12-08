@@ -5,7 +5,8 @@ normalised New York net-load profile is closest among those within +-45 calendar
 Source GenX's flow on its mapped lines in that hour:
     import cap = min(static import, max(f, 0)),  export cap = min(static export, max(-f, 0)),
 where f is the mapped GenX flow into New York (MW). The map is data/genx_tie_map.csv (one row per
-Source: GenX lines whose flows are summed, and this Source's share of the sum).
+Source: GenX lines whose flows are summed, and this Source's share of the sum). --fixed-cap SOURCE=MW gives a Source
+one cap in every hour instead, for sensitivity runs (GenX has no line for PJM_HTP_VFT, so its cap is otherwise 0).
 
 Load used for matching. GenX's Demand_data is New York net load (distributed PV is netted out). The sienna_ny load is
 built as FULL_SIMULATION.jl builds it: sum over components of scaling x zone series (participation factors sum to 1
@@ -120,8 +121,16 @@ def match_days(local_load, norm_peak, gx, window=45):
     return pd.DataFrame(rows)
 
 
-def tie_caps(gx, day_map, sources, tie_map):
-    """Hourly import and export caps (MW, local hours) for each Source."""
+def tie_caps(gx, day_map, sources, tie_map, fixed=None):
+    """Hourly import and export caps (MW, local hours) for each Source.
+
+    fixed maps a Source name to a cap in MW that replaces GenX's flows in every hour, for imports and exports alike,
+    each still capped at the Source's static limit (for a sensitivity, such as a tie GenX does not model).
+    """
+    fixed = fixed or {}
+    unknown = set(fixed) - set(sources.source)
+    if unknown:
+        raise ValueError(f"fixed caps for Sources the run does not have: {sorted(unknown)}")
     rep = day_map.genx_rep.to_numpy() - 1
     hours = (rep[:, None] * 24 + np.arange(24)[None, :]).ravel()
     flows = gx["flows"].iloc[hours].reset_index(drop=True)
@@ -130,6 +139,10 @@ def tie_caps(gx, day_map, sources, tie_map):
         raise ValueError(f"Sources with no row in the tie map: {sorted(missing)}")
     out = {}
     for s in sources.itertuples(index=False):
+        if s.source in fixed:
+            out[f"{s.source}_import"] = np.full(len(flows), min(fixed[s.source], s.import_mw))
+            out[f"{s.source}_export"] = np.full(len(flows), min(fixed[s.source], s.export_mw))
+            continue
         row = tie_map.set_index("source").loc[s.source]
         lines = [x for x in str(row.genx_lines).split(";") if x and x != "nan"]
         unknown = set(lines) - set(gx["lines"])
@@ -146,7 +159,7 @@ def min_hour(x):
 
 
 def build(genx_dir, run_dir, ts_dir, year, out_dir, label=None, norm_peak=None, offset=-5, tie_map_path=None,
-          window=45):
+          window=45, fixed=None):
     label = label or year
     gx = genx_days(genx_dir)
     utc = sienna.net_load(run_dir, ts_dir, year)
@@ -157,7 +170,9 @@ def build(genx_dir, run_dir, ts_dir, year, out_dir, label=None, norm_peak=None, 
     day_map = match_days(local, norm_peak, gx, window)
     sources = sienna.sources(Path(run_dir) / "config" / "grid")
     tie_map = pd.read_csv(tie_map_path or DEFAULT_MAP)
-    caps_local = tie_caps(gx, day_map, sources, tie_map)
+    caps_local = tie_caps(gx, day_map, sources, tie_map, fixed)
+    for name, mw in (fixed or {}).items():
+        print(f"  {name}: fixed cap {mw:.0f} MW in every hour, in place of GenX's flows")
     caps = pd.DataFrame(np.roll(caps_local.to_numpy(), -offset, axis=0), columns=caps_local.columns)
     caps.index = pd.date_range("2019-01-01", "2019-12-31 23:00", freq="h", name="datetime")
 
@@ -197,9 +212,13 @@ def main(argv=None):
     ap.add_argument("--genx-utc-offset", type=int, default=-5, help="GenX local time minus UTC, hours (default -5)")
     ap.add_argument("--tie-map", help="tie map CSV (default data/genx_tie_map.csv)")
     ap.add_argument("--window-days", type=int, default=45, help="match GenX days within this many days (default 45)")
+    ap.add_argument("--fixed-cap", action="append", default=[], metavar="SOURCE=MW",
+                    help="a cap in MW for one Source in every hour, both directions, in place of GenX's flows, e.g. "
+                         "Source_PJM_HTP_VFT_81=975 (repeatable)")
     a = ap.parse_args(argv)
+    fixed = {k: float(v) for k, v in (x.split("=") for x in a.fixed_cap)}
     build(a.genx, a.run, a.timeseries, a.year, a.out_dir, a.label, a.norm_peak, a.genx_utc_offset, a.tie_map,
-          a.window_days)
+          a.window_days, fixed)
 
 
 if __name__ == "__main__":
