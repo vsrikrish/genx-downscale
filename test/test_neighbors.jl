@@ -241,6 +241,31 @@ end
                                                genx_case=fx2.case)                               # no series
     end
 
+    @testset "fuel price columns" begin
+        fx5 = neighbor_fixture(scratch())
+        run5 = only(fx5.runs)
+        build(; kw...) = redirect_stdout(() -> build_neighbors(fx5.table, run5; load_dir=fx5.load_dir, years=[2001],
+                                                               genx_case=fx5.case, kw...), devnull)
+        # the GenX case's columns for ISO-NE's gas and PJM_East's coal; IESO, not given, keeps the default
+        build(fuel_columns=Dict("ISONE" => Dict("gas" => "neng_rest_naturalgas"),
+                                "PJM_East" => Dict("coal" => "middle_atlantic_coal")))
+        th = nb_read(run5, "thermal_config.csv")
+        @test nb_row(th, "ISONE_naturalgas_hframe_cc_moderate_0_35").fuel_price_column == "neng_rest_naturalgas"
+        @test nb_row(th, "PJM_East_conventional_steam_coal_1_124").fuel_price_column == "middle_atlantic_coal"
+        @test nb_row(th, "IESO_naturalgas_fframe_ct_moderate_0_102").fuel_price_column == "NG_A2E"
+        @test all(ismissing, th.fuel_price_column[th.FuelType .== "Uranium"])
+        @test G.fuel_column(Dict{String,Any}(), "PJM_Rest", "coal") == "coal_NY"
+        # a TOML table gives Dict{String,Any}
+        build(fuel_columns=Dict{String,Any}("IESO" => Dict{String,Any}("gas" => "middle_atlantic_naturalgas")))
+        ieso_ct = nb_row(nb_read(run5, "thermal_config.csv"), "IESO_naturalgas_fframe_ct_moderate_0_102")
+        @test ieso_ct.fuel_price_column == "middle_atlantic_naturalgas"
+        @test throws(() -> build(fuel_columns=Dict("Quebec" => Dict("gas" => "x"))), ArgumentError,
+                     "fuel_columns names \"Quebec\", which is not a region")
+        @test throws(() -> build(fuel_columns=Dict("IESO" => Dict("oil" => "x"))), ArgumentError,
+                     "a column for \"oil\"")
+        @test throws(() -> build(fuel_columns=Dict("IESO" => Dict("gas" => " "))), ArgumentError, "not a name")
+    end
+
     @testset "regions: PJM_East and PJM_Rest, each with its buses and gas column" begin
         regions = first.(G.NEIGHBOR_BUSES)
         @test Set(values(G.NEIGHBOR_ZONES)) == Set(regions) == Set(keys(G.NEIGHBOR_GAS_COLUMN))
@@ -648,6 +673,11 @@ end
         @test all(added.fuel_price_column .== "NG_A2E") && all(added.region .== "IESO")
         @test s.added_mw[1] == 1206 && s.thermal_mw[1] == round(Int, sum(th.Pmax))
         @test throws(() -> build(gas_run; firm=[firm(), firm()]), ArgumentError, "twice")
+        # the added gas turbines take the region's column from fuel_columns, as its other gas units do
+        build(gas_run; firm=[firm()], fuel_columns=Dict("IESO" => Dict("gas" => "middle_atlantic_naturalgas")))
+        th = nb_read(gas_run, "thermal_config.csv")
+        @test all(th.fuel_price_column[(th.region .== "IESO") .& (th.FuelType .== "Natural Gas")] .==
+                  "middle_atlantic_naturalgas")
 
         # hydrogen at the case's price or a given one, and rng at its price
         build(h2_run; firm=[firm(fuel="hydrogen")])

@@ -13,19 +13,51 @@ Towanda (138).
 """
 const NEIGHBOR_BUSES = ["ISONE" => [21, 29, 35], "IESO" => [100, 102, 103], "PJM_East" => [124, 125],
                         "PJM_Rest" => [132, 134, 138]]
-"""The column of ACORN's weekly fuel prices used for each region's gas units."""
+"""The column of ACORN's weekly fuel prices that each region's gas units take by default: New York's zone K gas price in
+ISO-NE and its zones A-E price in the other regions (`fuel_column`)."""
 const NEIGHBOR_GAS_COLUMN = Dict("ISONE" => "NG_K", "PJM_East" => "NG_A2E", "PJM_Rest" => "NG_A2E", "IESO" => "NG_A2E")
+"""The column of ACORN's weekly fuel prices that each region's coal units take by default: New York's coal price."""
+const NEIGHBOR_COAL_COLUMN = "coal_NY"
+
+"""
+    fuel_column(fuel_columns, region, fuel)
+
+The column of ACORN's weekly fuel prices for `region`'s units burning `fuel` ("gas" or "coal"): the one `fuel_columns`
+gives for the region and fuel, or else the default (`NEIGHBOR_GAS_COLUMN` or `NEIGHBOR_COAL_COLUMN`). A given column
+can be one of the GenX case's fuel names when ACORN's weekly fuel prices include the case's prices.
+"""
+function fuel_column(fuel_columns, region, fuel)
+    given = get(get(fuel_columns, region, Dict{String,Any}()), fuel, nothing)
+    given === nothing || return String(given)
+    return fuel == "gas" ? NEIGHBOR_GAS_COLUMN[region] : NEIGHBOR_COAL_COLUMN
+end
+
+"""Check `fuel_columns` (`build_neighbors`): it is an error if it names a region other than ISONE, IESO, PJM_East or
+PJM_Rest, a fuel other than "gas" or "coal", or a column that is blank or not a string."""
+function check_fuel_columns(fuel_columns)
+    regions = first.(NEIGHBOR_BUSES)
+    for (region, columns) in fuel_columns
+        region in regions || throw(ArgumentError("fuel_columns names $(repr(region)), which is not a region; the " *
+                                                 "regions are $(join(regions, ", "))"))
+        for (fuel, column) in columns
+            fuel in ("gas", "coal") || throw(ArgumentError("fuel_columns gives $region a column for " *
+                                                           "$(repr(fuel)); the fuels are \"gas\" and \"coal\""))
+            column isa AbstractString && !isempty(strip(column)) ||
+                throw(ArgumentError("fuel_columns gives $region's $fuel the column $(repr(column)), not a name"))
+        end
+    end
+end
 """The GenX zone names that begin a neighbor resource's name."""
 const NEIGHBOR_PREFIX = r"^(NENG_Rest|PJM_East|PJM_Rest|IESO)_"
 """
 Thermal technologies: (pattern found in the technology name, (UnitType, FuelType, heat rate in MMBtu/MWh, fuel price
-column, constant marginal cost COST_1 in \$/MWh)), tried in order. The column "gas" stands for the region's gas column
-(`NEIGHBOR_GAS_COLUMN`), and `nothing` for none. Hydrogen and nuclear units have no heat rate, fuel price column or cost
-here (`nothing`); `build_neighbors` takes each one's heat rate from its GenX resource. A hydrogen unit's COST_1 is that
-heat rate times the GenX case's hydrogen price (`hydrogen_costs`; docs/design.md, "Neighbors' hydrogen"), and a
-nuclear unit's is GenX's fuel price times heat rate plus variable O&M, as for New York's (`nuclear_costs`). The other
-values are not GenX's: they are those of neighbors.py, the script `build_neighbors` ports (written for a
-set of test runs), which does not give their source.
+column, constant marginal cost COST_1 in \$/MWh)), tried in order. The columns "gas" and "coal" stand for the region's
+gas and coal columns (`fuel_column`), and `nothing` for none. Hydrogen and nuclear units have no heat rate, fuel price
+column or cost here (`nothing`); `build_neighbors` takes each one's heat rate from its GenX resource. A hydrogen unit's
+COST_1 is that heat rate times the GenX case's hydrogen price (`hydrogen_costs`; docs/design.md, "Neighbors' hydrogen"),
+and a nuclear unit's is GenX's fuel price times heat rate plus variable O&M, as for New York's (`nuclear_costs`). The
+other values are not GenX's: they are those of neighbors.py, the script `build_neighbors` ports (written for a set of
+test runs), which does not give their source.
 """
 const NEIGHBOR_THERMAL = [
     (r"naturalgas_hframe_cc_95_ccs", ("Combined Cycle CCS", "Natural Gas", 7.5, "gas", 0.0)),
@@ -34,7 +66,7 @@ const NEIGHBOR_THERMAL = [
     (r"naturalgas_fframe_ct", ("Combustion Turbine", "Natural Gas", 9.7, "gas", 0.0)),
     (r"natural_gas_fired_combustion_turbine", ("Combustion Turbine", "Natural Gas", 10.5, "gas", 0.0)),
     (r"natural_gas_steam_turbine", ("Steam Turbine", "Natural Gas", 10.5, "gas", 0.0)),
-    (r"conventional_steam_coal", ("Steam Turbine", "Coal", 10.2, "coal_NY", 0.0)),
+    (r"conventional_steam_coal", ("Steam Turbine", "Coal", 10.2, "coal", 0.0)),
     (r"^nuclear"i, ("Nuclear", "Uranium", nothing, nothing, nothing)),
     (r"biomass", ("Steam Turbine", "Biomass", 13.5, nothing, 35.0)),
     (r"hydrogen_.*_ct", ("Combustion Turbine", "Hydrogen", nothing, nothing, nothing)),
@@ -126,7 +158,7 @@ the solution, such as imports. A kind named in `credit_mw` gets that MW in place
 capacity of that kind; any other name, such as imports, adds its MW to the region's credit. Each season needs a credit
 for "gas", which the added turbines take whatever their fuel.
 
-The added turbines burn `fuel`: "gas" (natural gas, at the region's weekly gas price, `NEIGHBOR_GAS_COLUMN`),
+The added turbines burn `fuel`: "gas" (natural gas, at the region's weekly gas price, `fuel_column`),
 "hydrogen" (FuelType Hydrogen, at a constant cost: the heat rate times `fuel_price` in \$/MMBtu, or times the GenX
 case's hydrogen price without it) or "rng" (renewable natural gas, FuelType rng, at a constant cost, which needs
 `fuel_price`). From NY-Energy-Transition/ACORN.jl#71 on, ACORN counts the rng turbines' CO2 as biogenic.
@@ -728,12 +760,14 @@ Writes to <run_dir>/config/neighbors/:
   (`hydrogen_costs`), and a nuclear unit's is GenX's fuel price times heat rate plus variable O&M (`nuclear_costs`). The
   case is `genx_case`, or `table` when it is a case directory; a solution with either in a neighbor zone and no case is
   an error. A nuclear unit's floor_practice and floor_engineering are its region's output floors, as fractions of
-  available capacity (`nuclear_floors`); other units' are empty. Gas units take their price from column NG_K of ACORN's
-  fuel prices in ISO-NE and from NG_A2E in PJM_East, PJM_Rest and IESO, and coal units from
-  coal_NY; nuclear, biomass and hydrogen units have a constant COST_1 and no fuel price column. Pmin is 0, the 10-,
-  30- and 60-minute ramps equal Pmax, and maxRampAgc is a tenth of it. With `thermal = "type"`, each region's units
-  of one FuelType and UnitType at a bus are merged into one (`merge_thermal`), for an approximate merit order with
-  fewer units; `"units"`, the default, keeps one unit per technology and bus.
+  available capacity (`nuclear_floors`); other units' are empty. Gas and coal units take their price from a column of
+  ACORN's weekly fuel prices (`fuel_column`): the one `fuel_columns` gives for the region and fuel, or by default NG_K
+  in ISO-NE and NG_A2E in PJM_East, PJM_Rest and IESO for gas, and coal_NY for coal. `fuel_columns` is a Dict from
+  region to a Dict from "gas" or "coal" to a column name, as a TOML table gives it. Nuclear, biomass and hydrogen units
+  have a constant COST_1 and no fuel price column. Pmin is 0, the 10-, 30- and 60-minute ramps equal Pmax, and
+  maxRampAgc is a tenth of it. With `thermal = "type"`, each region's units of one FuelType and UnitType at a bus are
+  merged into one (`merge_thermal`), for an approximate merit order with fewer units; `"units"`, the default, keeps one
+  unit per technology and bus.
 - renewable_config.csv: onshore and offshore wind, and utility and distributed solar. The kind column is ACORN's wind
   or solar, and the technology column the specific technology (onshore_wind, offshore_wind, utility_pv or
   distributed_pv), for the unit's capacity factors.
@@ -767,10 +801,12 @@ function build_neighbors(table::AbstractString, run_dir::AbstractString; mga::Un
                          genx_case::Union{Nothing,AbstractString}=nothing,
                          growth::Union{Nothing,AbstractDataFrame,GenXGrowth}=nothing, thermal::AbstractString="units",
                          storage::AbstractString="units", restore_retired=String[],
-                         firm::AbstractVector{FirmCapacity}=FirmCapacity[])
+                         firm::AbstractVector{FirmCapacity}=FirmCapacity[],
+                         fuel_columns::AbstractDict=Dict{String,Any}())
     thermal in ("units", "type") || throw(ArgumentError("thermal is \"units\" or \"type\", not $(repr(thermal))"))
     storage in ("units", "bus") || throw(ArgumentError("storage is \"units\" or \"bus\", not $(repr(storage))"))
     allunique(f.region for f in firm) || throw(ArgumentError("firm gives a region's capacity requirement twice"))
+    check_fuel_columns(fuel_columns)
     by_type, storage_by_bus = thermal == "type", storage == "bus"
     portfolio = neighbor_portfolio(table; case_id, iteration, mga, restore_retired)
     if !isempty(restore_retired)
@@ -834,7 +870,7 @@ function build_neighbors(table::AbstractString, run_dir::AbstractString; mga::Un
                 unit, fuel, rate, column, cost = t
                 fuel == "Hydrogen" && ((rate, cost) = h2[(region, tech)])
                 fuel == "Uranium" && ((rate, cost) = nu[(region, tech)])
-                column = column == "gas" ? NEIGHBOR_GAS_COLUMN[region] : column
+                column = column in ("gas", "coal") ? fuel_column(fuel_columns, region, column) : column
                 floor = fuel == "Uranium" ? nuclear_floor[region] : nothing
                 push!(units, thermal_row(name, region, zone, b, lat, lon, unit, fuel, mw * f, rate, cost, column;
                                          floor); promote=true)
@@ -871,7 +907,7 @@ function build_neighbors(table::AbstractString, run_dir::AbstractString; mga::Un
         mw > 0 || continue
         rate = ADDED_HEAT_RATE
         price = f.fuel == "gas" ? 0.0 : f.fuel_price !== nothing ? f.fuel_price : case_hydrogen_price(case)
-        column = f.fuel == "gas" ? NEIGHBOR_GAS_COLUMN[f.region] : ""
+        column = f.fuel == "gas" ? fuel_column(fuel_columns, f.region, "gas") : ""
         for s in eachrow(shares[shares.region .== f.region, :])
             b = s.bus_id
             zone, lon, lat = coords[b]
